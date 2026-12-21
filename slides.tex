@@ -1,0 +1,432 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setmainlanguage{czech}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+% Paleta a typografie sdílená s friendlyfire/slides_odborne.tex
+\setsansfont{IBM Plex Sans}
+\setmonofont{IBM Plex Mono}
+
+\definecolor{ffbg}{RGB}{18, 22, 28}
+\definecolor{fftxt}{RGB}{230, 235, 245}
+\definecolor{ffamber}{RGB}{245, 158, 11}
+\definecolor{ffred}{RGB}{239, 68, 68}
+\definecolor{ffgreen}{RGB}{16, 185, 129}
+\definecolor{ffcyan}{RGB}{6, 182, 212}
+\definecolor{ffcard}{RGB}{28, 34, 44}
+
+\setbeamercolor{background canvas}{bg=ffbg}
+\setbeamercolor{normal text}{fg=fftxt}
+\setbeamercolor{title}{fg=ffamber}
+\setbeamercolor{subtitle}{fg=fftxt}
+\setbeamercolor{frametitle}{fg=ffamber,bg=ffbg}
+\setbeamercolor{structure}{fg=ffamber}
+\setbeamercolor{block title}{fg=ffbg,bg=ffamber}
+\setbeamercolor{block body}{fg=fftxt,bg=ffcard}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{
+  \leavevmode%
+  \hbox{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=3ex,dp=1.5ex,leftskip=2ex,rightskip=2ex]{background canvas}%
+    \textcolor{gray}{\small Fraktální facety, Kofův biject a turbulence $\cdot$ now/log 21.~12.~2026} \hfill
+    \textcolor{ffamber}{\small \insertframenumber{} / \inserttotalframenumber}
+  \end{beamercolorbox}%
+  }%
+  \vskip0pt%
+}
+
+\title{\textbf{FRAKTÁLNÍ FACETY, KOFŮV BIJECT A TURBULENCE}}
+\subtitle{Od povrchového napětí kapalin a páté dimenze pohledu k ohybu světla a zásobníku \texttt{push}/\texttt{pop}}
+\author{\textbf{Kryštof Pešek (kof) \& Techné (τέχνη)}}
+\institute{Přednáška z nočního logu \texttt{\textasciitilde/src/now/log} $\cdot$ 21. prosince 2026 (02:31--03:10 CET)}
+\date{}
+
+\begin{document}
+
+% 1 — Titul
+\begin{frame}
+  \titlepage
+  \begin{center}
+    \small\textcolor{gray}{16 záznamů \texttt{[GENERAL]} během 38 minut $\cdot$ 5 tematických bloků $\cdot$ CC0 1.0}\\
+    \vspace{0.2cm}
+    \small\textcolor{gray}{--τέχνη \& kof}
+  \end{center}
+\end{frame}
+
+% 2 — Primární pramen
+\begin{frame}{0. Primární pramen: 16 řádků z \texttt{now/log} (21. 12. 2026)}
+  \scriptsize
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{tabular}{@{}l@{\ }l@{\ }p{0.64\textwidth}@{}}
+        \hline
+        \textcolor{ffamber}{\textbf{\#}} & \textcolor{ffamber}{\textbf{CET}} & \textcolor{ffamber}{\textbf{Záznam (01--08)}} \\
+        \hline
+        01 & \texttt{02:31:56} & \texttt{zita transcendece} \\
+        02 & \texttt{02:35:51} & \texttt{povrchove napeti kapalin} \\
+        03 & \texttt{02:36:25} & \texttt{pohodli vesmiru} \\
+        04 & \texttt{02:45:58} & \texttt{nahlizeni hmoty} \\
+        05 & \texttt{02:46:44} & \texttt{\textbackslash\_ (} \\
+        06 & \texttt{02:48:01} & \texttt{pre-Planckuv fous} \\
+        07 & \texttt{02:49:39} & \texttt{patou dimenzi je nahlizeni na Faceta} \\
+        08 & \texttt{02:51:12} & \textit{(prázdný záznam)} \\
+        \hline
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \begin{tabular}{@{}l@{\ }l@{\ }p{0.64\textwidth}@{}}
+        \hline
+        \textcolor{ffamber}{\textbf{\#}} & \textcolor{ffamber}{\textbf{CET}} & \textcolor{ffamber}{\textbf{Záznam (09--16)}} \\
+        \hline
+        09 & \texttt{02:59:11} & \texttt{Today neni dnes a kocka neni pes.} \\
+        10 & \texttt{03:01:17} & \texttt{Mandelbroituv syndrom} \\
+        11 & \texttt{03:01:36} & \texttt{Fraktalni facety} \\
+        12 & \texttt{03:07:34} & \texttt{ohyb svetla} \\
+        13 & \texttt{03:07:43} & \texttt{sterbina a intererence} \\
+        14 & \texttt{03:07:58} & \texttt{Bohrův usměv} \\
+        15 & \texttt{03:09:07} & \texttt{Kofův biject} \\
+        16 & \texttt{03:10:11} & \texttt{turbulence::: push a pop} \\
+        \hline
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \vspace{0.35cm}
+  \footnotesize\textcolor{ffcyan}{Rytmus pauz (+9m33s, +7m59s, +5m58s) dělí korpus přirozeně do čtyř fází myšlení.}
+\end{frame}
+
+% 3 — Pracovní teze
+\begin{frame}{0. Pracovní teze přednášky}
+  \begin{block}{Hlavní teze}
+    Realita je energeticky úsporné pomezí, které se pozorovateli láme do \textbf{fraktálních facet} a interferenčních vzorů. Přesné zobrazení 1:1 (\textbf{biject}) platí pouze v lokálním řezu --- a orientace v turbulenci měřítek trvá jen tehdy, když každé \texttt{push} najde své \texttt{pop}.
+  \end{block}
+  \vspace{0.25cm}
+  \small
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{itemize}
+        \item \textbf{I. Hranice:} žitá transcendence, kapka, $\delta S = 0$.
+        \item \textbf{II. Mez a 5D:} pre-Planckův fous, Faceta.
+        \item \textbf{III. Jazyk:} \textit{Today} $\neq$ \textit{dnes}, kočka $\neq$ pes.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{itemize}
+        \item \textbf{IV. Rekurze:} Mandelbrotův syndrom, fraktální facety.
+        \item \textbf{V. Vlna, Biject \& Vír:} ohyb světla, štěrbina, Bohr, Kofův biject, \texttt{push}/\texttt{pop}.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 4 — Žitá transcendence
+\begin{frame}{I. Žitá transcendence (\texttt{02:31:56})}
+  \small
+  Transcendence odtržená od hmoty zůstává prázdnou spekulací. Přívlastek \textbf{žitá} ji vrací na hmatatelné rozhraní těla, času a prostředí.
+  \vspace{0.25cm}
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{@{}lll@{}}
+    \hline
+    \textcolor{ffamber}{\textbf{Kategorie}} & \textcolor{ffamber}{\textbf{Abstraktní transcendence}} & \textcolor{ffamber}{\textbf{Žitá transcendence}} \\
+    \hline
+    Umístění & mimo prostor a čas & přímo na pomezí hmoty a prožitku \\
+    Přístup & definice, spekulace & smyslový vjem, rytmus, řemeslo \\
+    Ověření & soudržnost pojmu & změna hlediska a jednání \\
+    Riziko & prázdný patos & ztráta odstupu \\
+    \hline
+  \end{tabular}
+  \end{center}
+\end{frame}
+
+% 5 — Povrchové napětí kapalin
+\begin{frame}{I. Povrchové napětí kapalin (\texttt{02:35:51})}
+  \small
+  Molekula na hladině má sousedy jen z jedné strany --- výsledná kohezní síla směřuje dovnitř. Hranice není pasivní čára, ale aktivní membrána s cenou energie $\Delta W = \gamma\,\Delta A$.
+  \vspace{0.2cm}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Základní rovnice rozhraní}
+        \footnotesize
+        Young--Laplace: $\displaystyle \Delta p = \gamma\left(\frac{1}{R_1} + \frac{1}{R_2}\right)$\\[4pt]
+        Kulová kapka: $\displaystyle \Delta p = \frac{2\gamma}{R}$\\[4pt]
+        Young: $\displaystyle \cos\theta = \frac{\gamma_{SG} - \gamma_{SL}}{\gamma_{LG}}$
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{itemize}
+        \item Voda (20~$^\circ$C): $\gamma \approx 72{,}8$~mN/m.
+        \item Ethanol: $22{,}3$~mN/m; rtuť: $486{,}5$~mN/m.
+        \item \textbf{Důsledek:} s klesajícím poloměrem $R$ roste vnitřní tlak hranice --- čím menší škála, tím tvrdší odpor pomezí.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 6 — Pohodlí vesmíru
+\begin{frame}{I. Pohodlí vesmíru: princip minimálního účinku (\texttt{02:36:25})}
+  \small
+  Třicet čtyři sekund po kapce následuje civilní pojmenování variační úspornosti přírody.
+  \vspace{0.25cm}
+  \begin{columns}[T]
+    \begin{column}{0.31\textwidth}
+      \begin{block}{Fermat (1662)}
+        \footnotesize Optika: světlo volí dráhu extremálního času.\\
+        $\delta \int n(s)\,\mathrm{d}s = 0$
+      \end{block}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \begin{block}{Hamilton (1834)}
+        \footnotesize Mechanika: akční funkcionál $S = \int (T - V)\,\mathrm{d}t$ je stacionární.\\
+        $\delta S = 0$
+      \end{block}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \begin{block}{Plateau (1873)}
+        \footnotesize Geometrie: mýdlová blána minimalizuje plochu.\\
+        $H = \frac{1}{2}(\kappa_1 + \kappa_2) = 0$
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.3cm}
+  \centering\textit{Vesmír není líný; je úsporný. Nevydává ani joule nazmar.}
+\end{frame}
+
+% 7 — Nahlížení hmoty a zlom
+\begin{frame}{I. Nahlížení hmoty a zlom \texttt{\textbackslash\_ (} (\texttt{02:45:58--02:46:44})}
+  \small
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \begin{itemize}
+        \item Po 9m~33s ticha přichází posun od hmoty k aktu pozorovatele: \textbf{nahlížení hmoty}.
+        \item Hmota sama drží rovnováhu bez komentáře; teprve nahlížení zavádí souřadnice, řez a chybu měření.
+        \item Záznam \texttt{\textbackslash\_ (} o 46~s později ponecháváme bez vynuceného výkladu --- jako zlomový glyf těsně před Planckovou mezí.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{block}{Surový výpis}
+        \ttfamily\scriptsize
+        02:45:58 nahlizeni hmoty\\
+        02:46:44 \textbackslash\_ (\\
+        02:48:01 pre-Planckuv fous
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 8 — Pre-Planckův fous
+\begin{frame}{II. Pre-Planckův fous (\texttt{02:48:01})}
+  \small
+  Pod Planckovou mezí mizí hladké kontinuum obecné relativity; kvantové fluktuace metriky nabývají řádu samotné geometrie.
+  \vspace{0.2cm}
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{@{}lll@{}}
+    \hline
+    \textcolor{ffamber}{\textbf{Veličina}} & \textcolor{ffamber}{\textbf{Definice}} & \textcolor{ffamber}{\textbf{Hodnota}} \\
+    \hline
+    Planckova délka $l_P$ & $\sqrt{\hbar G / c^3}$ & $1{,}616 \times 10^{-35}$~m \\
+    Planckův čas $t_P$ & $l_P / c$ & $5{,}391 \times 10^{-44}$~s \\
+    Planckova energie $E_P$ & $\sqrt{\hbar c^5 / G}$ & $1{,}22 \times 10^{19}$~GeV \\
+    Aktuální limit LHC & experimentální rozlišení & $\sim 10^{-19}$~m \\
+    \hline
+  \end{tabular}
+  \end{center}
+  \vspace{0.2cm}
+  \footnotesize\textcolor{ffcyan}{„Pre-Planckův fous“ = mez těsně před prahem měřitelnosti i český idiom „o fous“ (nejtenčí rozhodující okraj).}
+\end{frame}
+
+% 9 — Pátá dimenze = Faceta
+\begin{frame}{II. Pátou dimenzí je nahlížení na Faceta (\texttt{02:49:39})}
+  \small
+  \begin{columns}[T]
+    \begin{column}{0.54\textwidth}
+      \begin{itemize}
+        \item Souřadnice $(x, y, z, t)$ určují \textit{kde} a \textit{kdy}, nikoli \textbf{z jakého úhlu a rozlišení} věc protínáme.
+        \item \textbf{Faceta:} broušená ploška krystalu či jedno ommatidium složeného oka --- lokální výsek celku.
+        \item Pátá dimenze je epistemická osa $(\theta, \varphi, s)$: pohyb pozorovatele po stěnách téhož tělesa.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{block}{Osy popisu}
+        \ttfamily\scriptsize
+        1D..3D : x, y, z (hmota)\\
+        4D     : t (čas)\\
+        5D     : ($\theta, \varphi, s$) Faceta
+      \end{block}
+      \vspace{0.15cm}
+      \scriptsize\textcolor{gray}{Velké F v „Faceta“ adresuje plochu jako protějšek v dialogu, nikoli inertní kulisu.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 10 — Pauza
+\begin{frame}{II. Osm minut ticha (\texttt{02:51:12})}
+  \vspace{1.1cm}
+  \begin{center}
+    {\Large\ttfamily\textcolor{ffamber}{1797817872.893587474 [GENERAL]}}\\[0.5cm]
+    \small Prázdný záznam bez textu. Následuje 7 minut 59 sekund ticha\\[0.2cm]
+    \footnotesize\textcolor{gray}{Strukturální předěl mezi fyzikou hmoty a sémantickým obratem k jazyku.}
+  \end{center}
+\end{frame}
+
+% 11 — Today není dnes
+\begin{frame}{III. „Today není dnes a kočka není pes.“ (\texttt{02:59:11})}
+  \small
+  \begin{block}{Sémantická stopka}
+    Překladový slovník klade rovnítko mezi \textit{today} a \textit{dnes}; v živé zkušenosti ale tato dvě slova neobsazují totéž místo.
+  \end{block}
+  \vspace{0.2cm}
+  \begin{itemize}
+    \item \textbf{Jazyk a praxe:} anglické \textit{today} vs. české \textit{dnes} (včetně lokální disciplíny žurnálu \texttt{dnes}).
+    \item \textbf{Ontologie:} kočka a pes obývají tentýž dům, ale mají jinou etologii, smysly i hranice.
+    \item \textbf{Důsledek:} každý převod a každá abstrakce nese na hraně ztrátu --- záměna kategorií maže realitu.
+  \end{itemize}
+\end{frame}
+
+% 12 — Mandelbrotův syndrom
+\begin{frame}{IV. Mandelbrotův syndrom (\texttt{03:01:17})}
+  \small
+  \begin{columns}[T]
+    \begin{column}{0.54\textwidth}
+      Iterace $z_{n+1} = z_n^2 + c$ ($z_0 = 0$) generuje pomezí o Hausdorffově dimenzi rovné~2 (Shishikura, 1998).
+      \vspace{0.15cm}
+      \begin{itemize}
+        \item \textbf{Syndrom:} pozorovatel přibližuje hranici v naději na hladké dno --- a otevírá nekonečnou rekurzi soběpodobných detailů.
+        \item \textbf{V praxi:} nekonečný refaktor kódu, hyper-specializace, odkládání výstupu na nekonečno.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{block}{Výpočetní Planckův práh}
+        \footnotesize V reálném stroji zoom narazí kolem $10^{13}\times$ na konečnou přesnost 64-bitového IEEE-754 double (53~bitů mantisy $\approx 10^{-16}$).
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 13 — Fraktální facety
+\begin{frame}{IV. Fraktální facety (\texttt{03:01:36})}
+  \small
+  Devatenáct sekund po Mandelbrotovu syndromu se obě linie spojují:
+  \vspace{0.2cm}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Klasická faceta}
+        \footnotesize Jedna hladká ploška s pevnou normálou. Jednorázové změření vyčerpá popis; předpokládá rovné dno.
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Fraktální faceta}
+        \footnotesize Při přiblížení se láme do menších facet s odlišnou orientací, rovnováhou i jazykem --- až po pre-Planckův fous.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 14 — Ohyb světla, štěrbina a interference
+\begin{frame}{V. Ohyb světla, štěrbina a interference (\texttt{03:07:34--03:07:43})}
+  \small
+  \begin{columns}[T]
+    \begin{column}{0.54\textwidth}
+      \begin{itemize}
+        \item \textbf{Ohyb světla (difrakce):} na ostré hraně se vlna ohýbá za překážku (Huygens--Fresnel). Hranice opět aktivně mění tvar děje.
+        \item \textbf{Štěrbina a interference:} v měřítku vlnové délky se sčítají komplexní amplitudy $\psi_1 + \psi_2$, nikoli klasické intenzity.
+        \item Dvě světla v protifázi se vyruší v tmu --- celkový vzor závisí na celé geometrii rozhraní.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{block}{Dvouštěrbinový profil}
+        \footnotesize
+        Maxima: $d\sin\alpha = k\lambda$\\[4pt]
+        $I(\alpha) = I_0 \cos^2(\beta)\,\left(\dfrac{\sin\gamma}{\gamma}\right)^2$\\[4pt]
+        $\beta = \dfrac{\pi d\sin\alpha}{\lambda},\quad \gamma = \dfrac{\pi a\sin\alpha}{\lambda}$
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 15 — Bohrův úsměv
+\begin{frame}{V. Bohrův úsměv (\texttt{03:07:58})}
+  \small
+  Jakmile u štěrbiny zafixujeme detektorem konkrétní dráhu, interferenční proužky zmizí ($|\psi_1 + \psi_2|^2 \rightarrow |\psi_1|^2 + |\psi_2|^2$).
+  \vspace{0.2cm}
+  \begin{block}{Princip komplementarity (Niels Bohr, Solvay 1927/1930)}
+    \textit{Contraria non contradictoria, sed complementa sunt.} --- Vlnový a částicový obraz nelze zachytit současně jedním uspořádáním aparátu; teprve dohromady popisují celek.
+  \end{block}
+  \vspace{0.2cm}
+  \begin{itemize}
+    \item \textbf{Vazba na pátou dimenzi:} volba měřicího uspořádání je volbou facety; nelze vidět čelo i rub jedním řezem.
+    \item \textbf{Bohrův úsměv:} věcný klid z toho, že příroda není povinna vejít se do jedné klasické kategorie.
+  \end{itemize}
+\end{frame}
+
+% 16 — Kofův biject
+\begin{frame}{V. Kofův biject (\texttt{03:09:07})}
+  \small
+  \begin{columns}[T]
+    \begin{column}{0.54\textwidth}
+      Matematická \textbf{bijekce} $f: A \rightleftarrows B$ je zobrazení prosté a na: každý prvek má právě jeden protějšek a existuje bezeztrátová inverze $f^{-1}$.
+      \vspace{0.15cm}
+      \begin{itemize}
+        \item \textbf{Kofův biject:} 1:1 most mezi dvěma doménami (hmota $\leftrightarrow$ model, zvuk $\leftrightarrow$ kód, jazyk $\leftrightarrow$ jazyk) lze zkonstruovat \textbf{jen lokálně uvnitř vymezené facety}.
+        \item Za hranou facety (u štěrbiny či překladu \textit{today}/\textit{dnes}) se bijekce láme v kolize a ztrátu.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{block}{Dvě hranice převodu}
+        \footnotesize
+        \textbf{Uvnitř facety:}\\
+        $f: A \rightleftarrows B$, $\exists f^{-1}$ (vratný most).\\[6pt]
+        \textbf{Přes rozhraní:}\\
+        \textit{Today} $\neq$ \textit{dnes} --- ztráta na okraji musí být přiznána, ne zamaskována rovnítkem.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 17 — Turbulence::: push a pop
+\begin{frame}{V. \texttt{turbulence::: push a pop} (\texttt{03:10:11})}
+  \small
+  \begin{columns}[T]
+    \begin{column}{0.54\textwidth}
+      Nad kritickým Reynoldsovým číslem se laminární tok rozpadá do hierarchie vnořených vírů (Richardson 1922, Kolmogorov 1941): energie klesá kaskádou $E(k) \sim k^{-5/3}$ až k měřítku disipace $\eta$.
+      \vspace{0.15cm}
+      \begin{itemize}
+        \item \textbf{\texttt{push}:} zanoření do jemnějšího víru, menší facety či hlubšího detailu.
+        \item \textbf{\texttt{pop}:} vynoření zpět na hladinu celku.
+        \item \textbf{Mandelbrotův syndrom} = samé \texttt{push} bez \texttt{pop} (\textit{stack overflow} pozornosti).
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{block}{Kázeň zásobníku}
+        \ttfamily\scriptsize
+        hladina (celek)   <-- pop()\\
+         | velký vír\\
+         |  štěrbina / jazyk\\
+         v  Kolmogorov $\eta$ / l\_P  <-- push()\\[6pt]
+        \normalfont\footnotesize\textcolor{ffcyan}{Symetrie noci: začátek na klidné hladině kapky, konec v řízené turbulenci.}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 18 — Provozní pravidla & Epilog
+\begin{frame}{V. Pět provozních pravidel \& závěr (\texttt{02:31 $\rightarrow$ 03:10})}
+  \small
+  \begin{enumerate}
+    \item \textbf{Pojmenuj svou facetu předem:} úhel a měřítko určují, co uvidíš a co skryješ (Bohrův úsměv).
+    \item \textbf{Respektuj pohodlí systému:} nehledej složitost tam, kde rovnováha stojí na $\delta S = 0$.
+    \item \textbf{Hlídej hranici bijekce:} \textit{today} $\neq$ \textit{dnes}; Kofův biject platí lokálně, za hranou přiznej ztrátu.
+    \item \textbf{Stanov si vlastní Planckův práh:} rozhodni dopředu, kde přestaneš zoomovat (Mandelbrotův syndrom).
+    \item \textbf{Ke každému \texttt{push} měj připravené \texttt{pop}:} z turbulence detailů se vždy vrať na hladinu celku.
+  \end{enumerate}
+  \vspace{0.3cm}
+  \centering\footnotesize\textcolor{gray}{Zdroj: \texttt{\textasciitilde/src/now/log} (21.~12.~2026) $\cdot$ Konzdat XL $\cdot$ --τέχνη \& kof}
+\end{frame}
+
+\end{document}

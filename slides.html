@@ -1,0 +1,1445 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FRAKTÁLNÍ FACETY, KOFŮV BIJECT A TURBULENCE — přednáška z nočního logu</title>
+<style>
+  /* Estetika převzata z ../friendlyfire/slides_katalog.html:
+     strohé archivní rozvržení na světlém papíru, bez stínů, bez zaoblených karet,
+     čistý monospace, tenké 1px linky a rozklikávací ponory <details>. */
+  :root {
+    --bg: #f6f6f3;
+    --surface: #ffffff;
+    --fg: #181818;
+    --strong: #111111;
+    --muted: #666662;
+    --dim: #777773;
+    --border: #dcdcd6;
+    --border-strong: #c8c8c2;
+    --code-bg: #e7e7e2;
+    --hover-bg: #e8e8e2;
+    --warn: #8a1f11;
+    --font-mono: "Monaco", "Terminus (TTF)", "Terminus", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 15px/1.6 var(--font-mono);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body.deck-mode {
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #top-strip {
+    flex: 0 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px 16px;
+    padding: 5px 18px;
+    background: #111111;
+    color: #f6f6f3;
+    font-size: 11px;
+    letter-spacing: 0.02em;
+  }
+  #top-strip .strip-accent { color: #ffcc00; }
+  #top-strip a { color: #f6f6f3; text-decoration: underline; text-underline-offset: 2px; }
+  #top-strip a:hover { background: transparent; color: #ffcc00; }
+
+  main#deck {
+    flex: 1 1 auto;
+    position: relative;
+    width: 100%;
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 18px 24px 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  body.overview-mode { height: auto; overflow: auto; }
+  body.overview-mode main#deck { overflow: visible; padding-bottom: 56px; }
+
+  .slide {
+    display: none;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .slide.active { display: flex; }
+
+  body.overview-mode .slide {
+    display: flex;
+    overflow: visible;
+    margin-bottom: 42px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--border-strong);
+  }
+
+  header.sketch-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px 16px;
+    padding-bottom: 10px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sketch-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+  .sketch-cat {
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .sketch-num { font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+  h1.slide-title {
+    margin: 0 0 14px;
+    font-size: 22px;
+    line-height: 1.3;
+    font-weight: 700;
+    color: var(--strong);
+    letter-spacing: -0.015em;
+  }
+  h2 { margin: 14px 0 6px; font-size: 14px; font-weight: 700; color: var(--strong); }
+  p { margin: 0 0 10px; max-width: 78ch; }
+  strong { color: var(--strong); font-weight: 700; }
+  em { font-style: italic; color: #333330; }
+
+  a { color: var(--fg); text-decoration: underline; text-underline-offset: 2px; }
+  a:hover { background: var(--hover-bg); }
+
+  ul, ol { margin: 0 0 12px; padding: 0; list-style: none; }
+  ul li { position: relative; padding-left: 16px; margin-bottom: 6px; line-height: 1.55; }
+  ul li::before { content: "—"; position: absolute; left: 0; color: var(--muted); }
+  ol { counter-reset: item; }
+  ol li { counter-increment: item; position: relative; padding-left: 26px; margin-bottom: 7px; }
+  ol li::before { content: counter(item) "."; position: absolute; left: 0; color: var(--muted); font-weight: 700; }
+
+  blockquote {
+    margin: 12px 0 14px;
+    padding: 4px 0 4px 16px;
+    border-left: 2px solid var(--strong);
+    color: #222220;
+    max-width: 74ch;
+  }
+  blockquote cite { display: block; margin-top: 6px; font-style: normal; font-size: 12px; color: var(--muted); }
+
+  .cols-2 {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    gap: 24px 32px;
+    align-items: start;
+  }
+  .cols-2-eq {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 22px 30px;
+    align-items: start;
+  }
+  .cols-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px 24px;
+    align-items: start;
+  }
+  .col-rule { border-top: 1px solid var(--border); padding-top: 10px; }
+  @media (max-width: 860px) {
+    .cols-2, .cols-2-eq, .cols-3 { grid-template-columns: 1fr; gap: 16px; }
+  }
+
+  figure { margin: 0; padding: 0; }
+  figcaption { margin-top: 6px; font-size: 12px; line-height: 1.45; color: var(--muted); }
+
+  .diagram-box { background: var(--surface); border: 1px solid var(--border); padding: 10px; }
+  .diagram-box svg, .diagram-box canvas { display: block; width: 100%; height: auto; }
+  .diagram-box.dark { background: #111111; border-color: #111111; }
+
+  .lab-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    margin-top: 8px;
+    padding: 8px 10px;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .lab-controls label { display: inline-flex; align-items: center; gap: 8px; }
+  .lab-controls input[type="range"] { accent-color: #111111; width: 120px; }
+  .lab-readout { color: var(--strong); font-weight: 700; }
+
+  code {
+    background: var(--code-bg);
+    padding: 1px 4px;
+    color: var(--strong);
+    font-family: var(--font-mono);
+    font-size: 0.92em;
+  }
+  pre {
+    margin: 8px 0 10px;
+    padding: 11px 14px;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    overflow-x: auto;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--fg);
+  }
+  pre code { background: transparent; padding: 0; font-size: inherit; }
+
+  table.data { width: 100%; border-collapse: collapse; font-size: 12.5px; margin: 6px 0 10px; }
+  table.data th {
+    text-align: left;
+    font-weight: 700;
+    color: var(--strong);
+    border-bottom: 1px solid var(--strong);
+    padding: 5px 8px 5px 0;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  table.data td {
+    padding: 4px 8px 4px 0;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    line-height: 1.42;
+  }
+
+  details.dive { margin-top: 10px; border-top: 1px solid var(--border); padding-top: 8px; }
+  details.dive + details.dive { margin-top: 6px; }
+  details.dive > summary {
+    cursor: pointer;
+    font-size: 13px;
+    color: #444440;
+    user-select: none;
+    list-style: none;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+  }
+  details.dive > summary::-webkit-details-marker { display: none; }
+  details.dive > summary::before {
+    content: "+";
+    display: inline-block;
+    width: 12px;
+    color: var(--strong);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  details.dive[open] > summary::before { content: "−"; }
+  details.dive > summary:hover { color: var(--strong); }
+  .dive-body {
+    margin-top: 10px;
+    padding: 12px 14px;
+    background: #efefeb;
+    border-left: 2px solid var(--border-strong);
+    font-size: 13px;
+    line-height: 1.52;
+  }
+  .dive-body p:last-child, .dive-body ul:last-child, .dive-body pre:last-child { margin-bottom: 0; }
+
+  .note { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+  .warn { color: var(--warn); font-weight: 700; }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 24px 34px;
+    align-items: center;
+    margin: auto 0;
+  }
+  .hero-title {
+    font-size: 29px;
+    line-height: 1.15;
+    font-weight: 700;
+    color: var(--strong);
+    margin: 8px 0 10px;
+    letter-spacing: -0.02em;
+  }
+  .hero-sub { font-size: 15px; color: #333330; margin-bottom: 18px; line-height: 1.5; }
+  .hero-meta {
+    font-size: 13px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+    line-height: 1.75;
+  }
+  .silence-stage {
+    margin: auto 0;
+    padding: 36px 24px;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .silence-glyph {
+    font-size: 38px;
+    line-height: 1.2;
+    font-weight: 700;
+    color: var(--strong);
+    letter-spacing: 0.06em;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 860px) { .hero-grid { grid-template-columns: 1fr; } }
+
+  footer.meta-bar {
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 9px 24px 11px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 16px;
+    color: var(--muted);
+    font-size: 12px;
+    background: var(--bg);
+  }
+  .nav-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  button.kbtn, select.kselect {
+    font: 12px var(--font-mono);
+    color: var(--fg);
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    padding: 3px 9px;
+    cursor: pointer;
+    border-radius: 0;
+  }
+  button.kbtn:hover, select.kselect:hover { background: var(--hover-bg); border-color: var(--strong); }
+  button.kbtn:disabled { opacity: 0.35; cursor: default; }
+  select.kselect { max-width: 270px; background: var(--bg); }
+
+  #progress-track { flex: 0 0 auto; width: 100%; height: 2px; background: var(--border); }
+  #progress-bar { height: 100%; width: 0; background: var(--strong); transition: width 0.2s linear; }
+</style>
+</head>
+<body class="deck-mode">
+
+<div id="top-strip">
+  <div><span class="strip-accent">FRAKTÁLNÍ FACETY · BIJECT · TURBULENCE</span> · <code>~/src/now/log</code> · 21. 12. 2026</div>
+  <div>CC0 1.0 · <code>←/→</code> <code>[d]</code> ponory <code>[o]</code> přehled <code>[f]</code> fullscreen</div>
+</div>
+
+<main id="deck">
+
+  <!-- 01 · TITULNÍ SLAJD -->
+  <section class="slide active" data-title="Titulní slajd">
+    <div class="hero-grid">
+      <div>
+        <div class="sketch-cat">Přednáška · fyzika rozhraní, kvantová optika &amp; zásobník</div>
+        <div class="hero-title">FRAKTÁLNÍ FACETY,<br>KOFŮV BIJECT A TURBULENCE</div>
+        <div class="hero-sub">Od povrchového napětí kapalin a páté dimenze pohledu přes ohyb světla, Bohrův úsměv a 1:1 zobrazení k turbulenci jako <code>push</code> a <code>pop</code>.</div>
+        <div class="hero-meta">
+          <strong>Zdrojový korpus:</strong> 16 záznamů <code>[GENERAL]</code> v <code>~/src/now/log</code><br>
+          <strong>Časové okno:</strong> 21. prosince 2026, 02:31:56 – 03:10:11 CET (38 min 15 s)<br>
+          <strong>Autoři:</strong> Kryštof Pešek (kof) &amp; Techné (τέχνη)<br>
+          <strong>Edice:</strong> katalogová prezentace (23 slajdů · 4 živé experimenty · ponory)
+        </div>
+      </div>
+      <figure>
+        <div class="diagram-box">
+          <svg viewBox="0 0 460 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schéma přechodu od menisku přes facetu a štěrbinu k zásobníku turbulence">
+            <rect x="0" y="0" width="460" height="340" fill="#ffffff"/>
+            <g stroke="#ecece6" stroke-width="1">
+              <line x1="20" y1="60" x2="440" y2="60"/>
+              <line x1="20" y1="168" x2="440" y2="168"/>
+              <line x1="20" y1="276" x2="440" y2="276"/>
+              <line x1="154" y1="20" x2="154" y2="316"/>
+              <line x1="306" y1="20" x2="306" y2="316"/>
+            </g>
+            <!-- I. kapka -->
+            <path d="M 36 168 Q 86 96 136 168" fill="none" stroke="#111111" stroke-width="2"/>
+            <line x1="26" y1="168" x2="146" y2="168" stroke="#111111" stroke-width="1.2"/>
+            <text x="28" y="42" font-family="monospace" font-size="11" fill="#111111" font-weight="700">I. ROZHRANÍ</text>
+            <text x="28" y="190" font-family="monospace" font-size="10" fill="#666662">γ · δS = 0</text>
+            <!-- II. faceta + štěrbina -->
+            <polygon points="230,76 282,108 282,168 230,200 178,168 178,108" fill="none" stroke="#111111" stroke-width="1.6"/>
+            <polygon points="230,76 258,122 230,164 202,122" fill="#e7e7e2" stroke="#111111" stroke-width="1.2"/>
+            <line x1="178" y1="108" x2="202" y2="122" stroke="#111111" stroke-width="1"/>
+            <line x1="282" y1="108" x2="258" y2="122" stroke="#111111" stroke-width="1"/>
+            <line x1="230" y1="164" x2="230" y2="200" stroke="#111111" stroke-width="1"/>
+            <text x="168" y="42" font-family="monospace" font-size="11" fill="#111111" font-weight="700">II. FACETA &amp; BIJECT</text>
+            <text x="174" y="220" font-family="monospace" font-size="10" fill="#666662">f: A ⇄ B · Bohr</text>
+            <!-- III. interference + push/pop -->
+            <g transform="translate(322,82)" stroke="#111111" fill="none">
+              <line x1="0" y1="0" x2="0" y2="38" stroke-width="2.4"/>
+              <line x1="0" y1="50" x2="0" y2="66" stroke-width="2.4"/>
+              <line x1="0" y1="78" x2="0" y2="116" stroke-width="2.4"/>
+              <path d="M 6 44 Q 44 18 96 14" stroke-width="1" stroke-dasharray="2,2"/>
+              <path d="M 6 44 Q 44 44 96 48" stroke-width="1.2"/>
+              <path d="M 6 72 Q 44 72 96 68" stroke-width="1.2"/>
+              <path d="M 6 72 Q 44 98 96 102" stroke-width="1" stroke-dasharray="2,2"/>
+              <rect x="98" y="8" width="12" height="100" fill="#e7e7e2" stroke="#111111" stroke-width="1"/>
+              <rect x="98" y="42" width="12" height="32" fill="#111111"/>
+              <rect x="98" y="18" width="12" height="12" fill="#8a1f11"/>
+              <rect x="98" y="86" width="12" height="12" fill="#8a1f11"/>
+            </g>
+            <text x="320" y="42" font-family="monospace" font-size="11" fill="#111111" font-weight="700">III. VLNA &amp; VÍR</text>
+            <text x="320" y="218" font-family="monospace" font-size="10" fill="#8a1f11">push ⇄ pop</text>
+            <text x="320" y="232" font-family="monospace" font-size="10" fill="#666662">turbulence</text>
+            <!-- spodní časová osa -->
+            <line x1="28" y1="296" x2="432" y2="296" stroke="#111111" stroke-width="1.2"/>
+            <circle cx="38" cy="296" r="3" fill="#111111"/>
+            <circle cx="144" cy="296" r="3" fill="#111111"/>
+            <circle cx="222" cy="296" r="3" fill="#ffffff" stroke="#111111" stroke-width="1.5"/>
+            <circle cx="312" cy="296" r="3" fill="#111111"/>
+            <circle cx="384" cy="296" r="3" fill="#8a1f11"/>
+            <circle cx="426" cy="296" r="3" fill="#8a1f11"/>
+            <text x="26" y="316" font-family="monospace" font-size="10" fill="#666662">02:31</text>
+            <text x="130" y="316" font-family="monospace" font-size="10" fill="#666662">02:48</text>
+            <text x="208" y="316" font-family="monospace" font-size="10" fill="#666662">02:51</text>
+            <text x="298" y="316" font-family="monospace" font-size="10" fill="#666662">03:01</text>
+            <text x="366" y="316" font-family="monospace" font-size="10" fill="#8a1f11">03:07</text>
+            <text x="404" y="316" font-family="monospace" font-size="10" fill="#8a1f11">03:10</text>
+          </svg>
+        </div>
+        <figcaption>Obr. 01 — Úplná trajektorie šestnácti nočních zápisků: od energetického pomezí kapky přes pátou dimenzi facety, ohyb a interferenci světla až po Kofův biject a zásobník turbulence.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 02 · PRIMÁRNÍ PRAMEN -->
+  <section class="slide" data-title="Primární pramen: 16 bodů">
+    <header class="sketch-header">
+      <div class="sketch-title"><span class="sketch-cat">0 · Primární pramen</span></div>
+      <div class="sketch-num">Slajd 02 / 23 · 2026-12-21</div>
+    </header>
+    <h1 class="slide-title">Třicet osm minut v prostém textovém logu (16 řádků)</h1>
+    <div class="cols-2-eq">
+      <table class="data">
+        <thead><tr><th>#</th><th>Čas</th><th>Záznam (01–08)</th></tr></thead>
+        <tbody>
+          <tr><td>01</td><td><code>02:31:56</code></td><td><code>zita transcendece</code></td></tr>
+          <tr><td>02</td><td><code>02:35:51</code></td><td><code>povrchove napeti kapalin</code></td></tr>
+          <tr><td>03</td><td><code>02:36:25</code></td><td><code>pohodli vesmiru</code></td></tr>
+          <tr><td>04</td><td><code>02:45:58</code></td><td><code>nahlizeni hmoty</code></td></tr>
+          <tr><td>05</td><td><code>02:46:44</code></td><td><code>\_ (</code></td></tr>
+          <tr><td>06</td><td><code>02:48:01</code></td><td><code>pre-Planckuv fous</code></td></tr>
+          <tr><td>07</td><td><code>02:49:39</code></td><td><code>patou dimenzi je nahlizeni na Faceta</code></td></tr>
+          <tr><td>08</td><td><code>02:51:12</code></td><td><em>(prázdný záznam <code>[GENERAL]</code>)</em></td></tr>
+        </tbody>
+      </table>
+      <table class="data">
+        <thead><tr><th>#</th><th>Čas</th><th>Záznam (09–16)</th></tr></thead>
+        <tbody>
+          <tr><td>09</td><td><code>02:59:11</code></td><td><code>Today neni dnes a kocka neni pes.</code></td></tr>
+          <tr><td>10</td><td><code>03:01:17</code></td><td><code>Mandelbroituv syndrom</code></td></tr>
+          <tr><td>11</td><td><code>03:01:36</code></td><td><code>Fraktalni facety</code></td></tr>
+          <tr><td>12</td><td><code>03:07:34</code></td><td><code>ohyb svetla</code></td></tr>
+          <tr><td>13</td><td><code>03:07:43</code></td><td><code>sterbina a intererence</code></td></tr>
+          <tr><td>14</td><td><code>03:07:58</code></td><td><code>Bohrův usměv</code></td></tr>
+          <tr><td>15</td><td><code>03:09:07</code></td><td><code>Kofův biject</code></td></tr>
+          <tr><td>16</td><td><code>03:10:11</code></td><td><code>turbulence::: push a pop</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <details class="dive">
+      <summary>Ponor: tři přirozené časové zlomy v logu</summary>
+      <div class="dive-body">
+        <p>Záznamy se člení do čtyř vln oddělených tichem: (1) <code>02:31–02:36</code> kapka a úspornost, (2) <code>02:45–02:51</code> pozorování, Planck a faceta, (3) <code>02:59–03:01</code> jazyk a fraktál, (4) <code>03:07–03:10</code> kvantová optika, bijekce a dynamika zásobníku <code>push/pop</code>.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- 03 · TEZE -->
+  <section class="slide" data-title="Pracovní teze">
+    <header class="sketch-header">
+      <div class="sketch-title"><span class="sketch-cat">0 · Teze</span></div>
+      <div class="sketch-num">Slajd 03 / 23</div>
+    </header>
+    <h1 class="slide-title">Pracovní definice: od hladiny k zásobníku turbulence</h1>
+    <blockquote>
+      Realita je energeticky úsporné pomezí, které se pozorovateli láme do fraktálních facet a interferenčních vzorů. Přesné zobrazení 1:1 (biject) platí jen v lokálním řezu — a celý děj se udržuje jen tehdy, když každé zanoření (<code>push</code>) v turbulenci měřítek najde svůj návrat (<code>pop</code>).
+      <cite>Pracovní teze ze 16 bodů [GENERAL], 21. 12. 2026</cite>
+    </blockquote>
+    <div class="cols-2-eq" style="margin-top: 12px;">
+      <div class="col-rule">
+        <h2>Blok I–II · Hranice &amp; 5D Faceta (04–11)</h2>
+        <ul>
+          <li>Žitá transcendence, povrchové napětí a pohodlí vesmíru.</li>
+          <li>Pre-Planckův fous a pátá dimenze jako volba facety.</li>
+        </ul>
+        <h2>Blok III–IV · Jazyk &amp; Rekurze (12–16)</h2>
+        <ul>
+          <li><em>Today není dnes</em>, Mandelbrotův syndrom a fraktální facety.</li>
+        </ul>
+      </div>
+      <div class="col-rule">
+        <h2>Blok V · Vlna, Biject &amp; Zásobník (17–23)</h2>
+        <ul>
+          <li>Ohyb světla, štěrbina, interference a Bohrův úsměv.</li>
+          <li>Kofův biject: hranice mezi 1:1 mostem a ztrátou.</li>
+          <li>Turbulence jako kaskáda <code>push</code> a <code>pop</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 · ŽITÁ TRANSCENDENCE -->
+  <section class="slide" data-title="Žitá transcendence">
+    <header class="sketch-header">
+      <div class="sketch-title"><span class="sketch-cat">I · Hranice a úspornost</span></div>
+      <div class="sketch-num">Slajd 04 / 23 · 02:31:56</div>
+    </header>
+    <h1 class="slide-title">Žitá transcendence: překrok bez úniku z hmoty</h1>
+    <div class="cols-2">
+      <div>
+        <p>Pojem <em>transcendence</em> bývá odsunut do metafyziky mimo prostor, čas a smysly. Přívlastek <strong>žitá</strong> tuto výluku ruší: překročení běžného rámce probíhá v konkrétním těle, v reálném čase a na hmatatelném rozhraní prostředí.</p>
+        <ul>
+          <li>Nejde o opuštění hmotného světa, ale o změnu pozornosti uvnitř něj.</li>
+          <li>Rozhraní mezi „uvnitř“ a „vně“ není zeď, nýbrž aktivní přechodová zóna.</li>
+          <li>Tím se otevírá další krok záznamu: <strong>povrchové napětí</strong> — fyzikální model rozhraní, které drží tvar.</li>
+        </ul>
+      </div>
+      <div class="col-rule">
+        <table class="data">
+          <thead><tr><th>Kategorie</th><th>Abstraktní pojem</th><th>Žitá transcendence</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Umístění</strong></td><td>mimo svět a čas</td><td>na pomezí hmoty a prožitku</td></tr>
+            <tr><td><strong>Přístup</strong></td><td>spekulace, definice</td><td>tělesný vjem, rytmus, řemeslo</td></tr>
+            <tr><td><strong>Ověření</strong></td><td>konsistence slov</td><td>změna vhledu a jednání</td></tr>
+            <tr><td><strong>Riziko</strong></td><td>prázdná řeč</td><td>ztráta pojmového odstupu</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 · POVRCHOVÉ NAPĚTÍ + LAB 01 -->
+  <section class="slide" data-title="Povrchové napětí kapalin">
+    <header class="sketch-header">
+      <div class="sketch-title"><span class="sketch-cat">I · Hranice a úspornost</span></div>
+      <div class="sketch-num">Slajd 05 / 23 · 02:35:51</div>
+    </header>
+    <h1 class="slide-title">Povrchové napětí kapalin: hranice jako silová membrána</h1>
+    <div class="cols-2">
+      <div>
+        <p>Molekula na hladině má sousedy jen z jedné strany — výsledný tah směřuje dovnitř. Každé zvětšení povrchu o ΔA stojí práci <code>ΔW = γ · ΔA</code>.</p>
+        <ul>
+          <li><strong>Voda (20 °C):</strong> 72,8 mN/m; ethanol 22,3 mN/m; rtuť 486,5 mN/m.</li>
+          <li><strong>Young–Laplace:</strong> vnitřní přetlak kapky <code>Δp = 2γ / R</code> roste s klesajícím poloměrem.</li>
+          <li><strong>Důsledek:</strong> čím menší měřítko, tím tvrdší je síla rozhraní.</li>
+        </ul>
+        <pre><code>ΔW = γ · ΔA
+Δp = γ · (1/R₁ + 1/R₂)
+cos θ = (γ_SG − γ_SL) / γ_LG</code></pre>
+      </div>
+      <div>
+        <figure>
+          <div class="diagram-box"><canvas id="drop-canvas" width="440" height="240"></canvas></div>
+          <div class="lab-controls">
+            <label>úhel θ: <input id="drop-theta" type="range" min="25" max="155" value="112"></label>
+            <span class="lab-readout" id="drop-readout">θ = 112° · hydrofobní</span>
+          </div>
+          <figcaption>Experiment 01 — Kapka při konstantním objemu. Rovnováha adheze a koheze určuje tvar rozhraní i vnitřní přetlak Δp.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 · POHODLÍ VESMÍRU -->
+  <section class="slide" data-title="Pohodlí vesmíru">
+    <header class="sketch-header">
+      <div class="sketch-title"><span class="sketch-cat">I · Hranice a úspornost</span></div>
+      <div class="sketch-num">Slajd 06 / 23 · 02:36:25</div>
+    </header>
+    <h1 class="slide-title">Pohodlí vesmíru: princip minimálního účinku</h1>
+    <p>O 34 sekund později přichází <code>pohodli vesmiru</code> — civilní pojmenování jedné z nejobecnějších zásad přírodních věd.</p>
+    <div class="cols-3" style="margin-top: 12px;">
+      <div class="col-rule">
+        <h2>Optika · Fermat (1662)</h2>
+        <p>Paprsek volí mezi dvěma body dráhu s extremálním časem průchodu.</p>
+        <p class="note"><code>δ ∫ n(s) ds = 0</code></p>
+      </div>
+      <div class="col-rule">
+        <h2>Mechanika · Hamilton (1834)</h2>
+        <p>Systém sleduje trajektorii, podél níž je stacionární akce S = ∫ (T − V) dt.</p>
+        <p class="note"><code>δS = 0</code> → Euler–Lagrange</p>
+      </div>
+      <div class="col-rule">
+        <h2>Geometrie · Plateau (1873)</h2>
+        <p>Mýdlová blána na drátěném rámu automaticky zaujímá minimální plochu.</p>
+        <p class="note"><code>H = ½(κ₁ + κ₂) = 0</code></p>
+      </div>
+    </div>
+    <blockquote style="margin-top: 16px;">
+      Vesmír neplýtvá energií na okázalost. Kde lidská morálka vidí „pohodlí“, tam příroda řeší variační úlohu s nejnižším výdejem.
+    </blockquote>
+  </section>
+
+  <!-- 07 · NAHLÍŽENÍ HMOTY A ZLOM -->
+  <section class="slide" data-title="Nahlížení hmoty a zlom">
+    <header class="sketch-header">
+      <div class="sketch-title"><span class="sketch-cat">I · Hranice a zlom</span></div>
+      <div class="sketch-num">Slajd 07 / 23 · 02:45:58 – 02:46:44</div>
+    </header>
+    <h1 class="slide-title">Nahlížení hmoty a grafický zlom <code>\_ (</code></h1>
+    <div class="cols-2">
+      <div>
+        <p>Po devíti minutách ticha nastává přechod z popisu látky k aktu pozorování: <strong>nahlížení hmoty</strong>. Český tvar <em>nahlížení</em> znamená pohled dovnitř přes rozhraní, nikoli pasivní odstup.</p>
+        <ul>
+          <li>Hmota drží energetickou rovnováhu sama; teprve nahlížení vnáší souřadnice, měřítko a chybu měření.</li>
+          <li>O 46 sekund později přichází zlom <code>\_ (</code> — přetržený obrys bez vynuceného výkladu.</li>
+        </ul>
+      </div>
+      <div class="diagram-box" style="padding: 20px;">
+        <div style="font-size: 12px; color: var(--muted); margin-bottom: 10px;">DOSLOVNÝ VÝPIS ZÁZNAMŮ #04–#06</div>
+        <pre style="font-size: 14px; margin: 0;"><code>02:45:58 [GENERAL] nahlizeni hmoty
+02:46:44 [GENERAL] \_ (
+02:48:01 [GENERAL] pre-Planckuv fous</code></pre>
+        <p class="note" style="margin-top: 10px;">Faktografická čistota: glyf <code>\_ (</code> ponecháváme jako zlomovou značku na prahu mezi makroskopickou hmotou a Planckovou mezí.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 · PRE-PLANCKŮV FOUS -->
+  <section class="slide" data-title="Pre-Planckův fous">
+    <header class="sketch-header">
+      <div class="sketch-title"><span class="sketch-cat">II · Mez a pátá dimenze</span></div>
+      <div class="sketch-num">Slajd 08 / 23 · 02:48:01</div>
+    </header>
+    <h1 class="slide-title">Pre-Planckův fous: konec hladkého pravítka</h1>
+    <div class="cols-2">
+      <div>
+        <p>Pod <strong>Planckovým měřítkem</strong> přestává fungovat klasický obraz hladkého časoprostoru. Kvantové fluktuace metriky dosahují řádu samotné geometrie.</p>
+        <table class="data">
+          <thead><tr><th>Veličina</th><th>Vzorec</th><th>Hodnota</th></tr></thead>
+          <tbody>
+            <tr><td>Planckova délka l_P</td><td><code>√(ħG / c³)</code></td><td><code>1,616 × 10⁻³⁵ m</code></td></tr>
+            <tr><td>Planckův čas t_P</td><td><code>l_P / c</code></td><td><code>5,391 × 10⁻⁴⁴ s</code></td></tr>
+            <tr><td>Planckova energie E_P</td><td><code>√(ħc⁵ / G)</code></td><td><code>1,22 × 10¹⁹ GeV</code></td></tr>
+          </tbody>
+        </table>
+        <p class="note"><strong>Pre-Planckův fous</strong> spojuje mez <em>před</em> měřitelností a český idiom „o fous“ — nejtenčí odchylku na prahu čitelnosti.</p>
+      </div>
+      <figure>
+        <div class="diagram-box">
+          <svg viewBox="0 0 430 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logaritmická stupnice délek">
+            <rect width="430" height="250" fill="#ffffff"/>
+            <text x="16" y="22" font-family="monospace" font-size="11" fill="#111111" font-weight="700">LOGARITMICKÁ OSA MĚŘÍTEK (m)</text>
+            <line x1="36" y1="46" x2="36" y2="226" stroke="#111111" stroke-width="1.5"/>
+            <g font-family="monospace" font-size="11">
+              <line x1="30" y1="54" x2="44" y2="54" stroke="#111111"/><text x="54" y="58" fill="#111111">10⁰ m</text><text x="136" y="58" fill="#666662">lidské tělo, stůl</text>
+              <line x1="30" y1="84" x2="44" y2="84" stroke="#111111"/><text x="54" y="88" fill="#111111">10⁻³ m</text><text x="136" y="88" fill="#666662">kapka, povrchové napětí</text>
+              <line x1="30" y1="114" x2="44" y2="114" stroke="#111111"/><text x="54" y="118" fill="#111111">10⁻⁷ m</text><text x="136" y="118" fill="#666662">vlnová délka světla (difrakce)</text>
+              <line x1="30" y1="144" x2="44" y2="144" stroke="#111111"/><text x="54" y="148" fill="#111111">10⁻¹⁵ m</text><text x="136" y="148" fill="#666662">protonové jádro (1 fm)</text>
+              <line x1="30" y1="174" x2="44" y2="174" stroke="#111111"/><text x="54" y="178" fill="#111111">10⁻¹⁹ m</text><text x="136" y="178" fill="#666662">současný limit urychlovačů</text>
+              <line x1="26" y1="204" x2="412" y2="204" stroke="#8a1f11" stroke-width="1.2" stroke-dasharray="4,3"/>
+              <text x="54" y="200" fill="#8a1f11" font-weight="700">10⁻³⁵ m</text><text x="136" y="200" fill="#8a1f11" font-weight="700">Planckova mez (l_P)</text>
+              <text x="54" y="226" fill="#666662">&lt; l_P</text><text x="136" y="226" fill="#111111">pre-Planckův fous</text>
+            </g>
+          </svg>
+        </div>
+        <figcaption>Obr. 02 — Včetně měřítka viditelného světla (~500 nm), kde nastupuje ohyb a interference ze závěrečného bloku logu.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 09 · PÁTÁ DIMENZE -->
+  <section class="slide" data-title="Pátá dimenze: Faceta">
+    <header class="sketch-header">
+      <div class="sketch-title"><span class="sketch-cat">II · Mez a pátá dimenze</span></div>
+      <div class="sketch-num">Slajd 09 / 23 · 02:49:39</div>
+    </header>
+    <h1 class="slide-title">Pátou dimenzí je nahlížení na Faceta</h1>
+    <div class="cols-2">
+      <div>
+        <p>Tři prostorové osy a čas určují, <em>kde</em> a <em>kdy</em> věc leží. Neurčují však, <strong>z jakého sklonu a rozlišení</strong> ji pozorovatel protíná.</p>
+        <ul>
+          <li><strong>Faceta (krystalografie):</strong> broušená stěna lámající světlo do jednoho konkrétního úhlu.</li>
+          <li><strong>Faceta (biologie):</strong> ommatidium složeného oka — jeden lokální výsek celku.</li>
+          <li><strong>Pátý rozměr:</strong> epistemická souřadnice úhlu a měřítka pohledu. Objekt zůstává, mění se ploška, kterou nastavuje.</li>
+        </ul>
+      </div>
+      <div class="col-rule">
+        <pre><code>1D · x          délka
+2D · x, y       plocha
+3D · x, y, z    objem hmoty
+4D · x, y, z, t děj v čase
+───────────────────────────────
+5D · (θ, φ, s)  volba Facety:
+                úhel pohledu +
+                měřítko řezu</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 · EXPERIMENT 02: FACETA -->
+  <section class="slide" data-title="Experiment: 5D Faceta">
+    <header class="sketch-header">
+      <div class="sketch-title"><span class="sketch-cat">II · Živý experiment</span></div>
+      <div class="sketch-num">Slajd 10 / 23 · Laboratoř 5D</div>
+    </header>
+    <h1 class="slide-title">Laboratoř páté dimenze: tentýž objekt, jiná faceta</h1>
+    <div class="cols-2">
+      <div>
+        <figure>
+          <div class="diagram-box dark"><canvas id="facet-canvas" width="480" height="300"></canvas></div>
+          <div class="lab-controls">
+            <label>θ: <input id="facet-rx" type="range" min="0" max="360" value="35"></label>
+            <label>φ: <input id="facet-ry" type="range" min="0" max="360" value="28"></label>
+            <label>s: <input id="facet-sc" type="range" min="60" max="170" value="110"></label>
+            <button class="kbtn" id="facet-auto" type="button">auto-rotace</button>
+          </div>
+          <figcaption>Experiment 02 — Drátěný oktaedr se zvýrazněnou čelní facetou. Mění se pouze parametry páté dimenze (θ, φ, s).</figcaption>
+        </figure>
+      </div>
+      <div class="col-rule">
+        <h2>Pozorování</h2>
+        <ul>
+          <li>V každém okamžiku dominuje jedna čelní faceta; odvrácené stěny existují jen ve skrytu.</li>
+          <li>Při vysokém měřítku <code>s</code> zaplní jediná ploška celé zorné pole a tváří se jako celek.</li>
+        </ul>
+        <pre id="facet-stats"><code>čelní faceta:  F1 / 8</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 · PAUZA 02:51:12 -->
+  <section class="slide" data-title="Pauza: 02:51:12">
+    <header class="sketch-header">
+      <div class="sketch-title"><span class="sketch-cat">II · Přechod</span></div>
+      <div class="sketch-num">Slajd 11 / 23 · 02:51:12</div>
+    </header>
+    <div class="silence-stage">
+      <div class="silence-glyph">1797817872.893587474 [GENERAL]</div>
+      <p><strong>Prázdný řádek v logu</strong> a za ním 7 minut 59 sekund ticha před ostrým obratem k jazyku.</p>
+      <p class="note" style="margin-top: 12px;">Pauza jako strukturální prvek: odděluje geometrii hmoty od sémantické kritiky.</p>
+    </div>
+  </section>
+
+  <!-- 12 · TODAY NENÍ DNES -->
+  <section class="slide" data-title="Today není dnes">
+    <header class="sketch-header">
+      <div class="sketch-title"><span class="sketch-cat">III · Nepřevoditelnost</span></div>
+      <div class="sketch-num">Slajd 12 / 23 · 02:59:11</div>
+    </header>
+    <h1 class="slide-title">„Today není dnes a kočka není pes.“</h1>
+    <div class="cols-2">
+      <div>
+        <blockquote>
+          Today neni dnes a kocka neni pes.
+          <cite>~/src/now/log · 2026-12-21 02:59:11 CET</cite>
+        </blockquote>
+        <ul>
+          <li><strong>Jazyk:</strong> <em>today</em> a <em>dnes</em> ukazují na tentýž kalendářní den, ale nenesou stejný zvuk, paměť ani praxi (<code>dnes</code> jako lokální žurnál).</li>
+          <li><strong>Ontologie:</strong> kočka a pes sdílejí dům, nikoli etologii ani hranice. Analogie nesmí smazat rozdíl.</li>
+          <li><strong>Předzvěst bijekce:</strong> právě tato věta později vymezí, kde <strong>Kofův biject</strong> selhává.</li>
+        </ul>
+      </div>
+      <div class="col-rule">
+        <h2>Tři pasti falešné ekvivalence</h2>
+        <ol>
+          <li><strong>Slovník = totožnost</strong> (překlad maže kontext).</li>
+          <li><strong>Kategorie = věc</strong> (nadřazený štítek zplošťuje druhy).</li>
+          <li><strong>Model = hmota</strong> (číslo se vydává za samotný děj).</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13 · ZTRÁTY V PŘEKLADU -->
+  <section class="slide" data-title="Ztráty na hraně převodu">
+    <header class="sketch-header">
+      <div class="sketch-title"><span class="sketch-cat">III · Nepřevoditelnost</span></div>
+      <div class="sketch-num">Slajd 13 / 23</div>
+    </header>
+    <h1 class="slide-title">Co mizí, když dvě facety spojíme rovnítkem</h1>
+    <table class="data">
+      <thead><tr><th>Doména</th><th>Zdroj</th><th>Převod</th><th>Ztráta na okraji</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Jazyk</strong></td><td><code>dnes</code></td><td><code>today</code></td><td>zvuk, rytmus, místní praxe a konotace</td></tr>
+        <tr><td><strong>Biologie</strong></td><td>kočka / pes</td><td>„mazlíček“</td><td>rozdílné chování, smysly a prostor</td></tr>
+        <tr><td><strong>Audio DSP</strong></td><td>akustický tlak</td><td>48 kHz / 24-bit</td><td>kvantizace, pásmový ořez, rezonance sálu</td></tr>
+        <tr><td><strong>Archeologie (FF)</strong></td><td>LaserDisc + Opto 22</td><td>H.264 + Arduino</td><td>materiální patina (proto je nutný přiznaný diff)</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 14 · MANDELBROTŮV SYNDROM -->
+  <section class="slide" data-title="Mandelbrotův syndrom">
+    <header class="sketch-header">
+      <div class="sketch-title"><span class="sketch-cat">IV · Rekurze a fraktál</span></div>
+      <div class="sketch-num">Slajd 14 / 23 · 03:01:17</div>
+    </header>
+    <h1 class="slide-title">Mandelbrotův syndrom: závrať na okraji hranice</h1>
+    <div class="cols-2">
+      <div>
+        <p>Jednoduchá iterace <code>zₙ₊₁ = zₙ² + c</code> rodí hranici o Hausdorffově dimenzi 2 (Shishikura, 1998): křivka je tak členitá, že pokrývá plochu.</p>
+        <ul>
+          <li><strong>Diagnóza:</strong> pozorovatel přibližuje pomezí v naději na hladké dno — a otevírá nekonečné větvení soběpodobných detailů.</li>
+          <li><strong>Provozní dopad:</strong> nekonečné refaktory, hyper-specializace, odkládání výstupu.</li>
+        </ul>
+      </div>
+      <div class="col-rule">
+        <pre><code>1. "Ještě jeden zoom a bude jasno."
+2. Měřítko: 10× → 10⁴× → 10⁸×,
+   složitost ale neklesá.
+3. Hranice pohltí celý výhled.
+4. Pozzdější klíč (03:10):
+   samé push, žádné pop.</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- 15 · EXPERIMENT 03: MANDELBROT -->
+  <section class="slide" data-title="Experiment: Mandelbrotův zoom">
+    <header class="sketch-header">
+      <div class="sketch-title"><span class="sketch-cat">IV · Živý experiment</span></div>
+      <div class="sketch-num">Slajd 15 / 23 · Laboratoř rekurze</div>
+    </header>
+    <h1 class="slide-title">Živá demonstrace: hledej hladké dno</h1>
+    <div class="cols-2">
+      <div>
+        <figure>
+          <div class="diagram-box dark"><canvas id="mandel-canvas" width="460" height="290" style="cursor: crosshair;"></canvas></div>
+          <div class="lab-controls">
+            <button class="kbtn" id="mandel-reset" type="button">reset (1×)</button>
+            <button class="kbtn" id="mandel-preset" type="button">údolí mořských koníků</button>
+            <span class="lab-readout" id="mandel-readout">zoom: 1×</span>
+          </div>
+          <figcaption>Experiment 03 — Kliknutím zvětšíš okolí 3×. Hranice se nevyhladí; teprve kolem 10¹³× narazíš na „pre-Planckův fous“ 64-bitového IEEE-754 double.</figcaption>
+        </figure>
+      </div>
+      <div class="col-rule">
+        <h2>Dvě lekce z jednoho plátna</h2>
+        <ul>
+          <li><strong>Matematická:</strong> i primitivní pravidlo generuje nevyčerpatelný lem.</li>
+          <li><strong>Fyzikálně-výpočetní:</strong> každý reálný stroj má vlastní Planckův práh (53 bitů mantisy ≈ 10⁻¹⁶).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 16 · FRAKTÁLNÍ FACETY -->
+  <section class="slide" data-title="Fraktální facety">
+    <header class="sketch-header">
+      <div class="sketch-title"><span class="sketch-cat">IV · Rekurze a fraktál</span></div>
+      <div class="sketch-num">Slajd 16 / 23 · 03:01:36</div>
+    </header>
+    <h1 class="slide-title">Fraktální facety: každá ploška se láme do dalších</h1>
+    <div class="cols-2-eq">
+      <div class="col-rule">
+        <h2>Klasická faceta</h2>
+        <ul>
+          <li>Rovná ploška s pevnou normálou.</li>
+          <li>Jednorázové změření vyčerpá popis.</li>
+          <li>Předpokládá hladké dno.</li>
+        </ul>
+      </div>
+      <div class="col-rule">
+        <h2>Fraktální faceta</h2>
+        <ul>
+          <li>Při přiblížení se rozpadá na menší facety s odlišným sklonem.</li>
+          <li>Na každé škále platí vlastní rovnováha i vlastní slovník.</li>
+          <li>Končí až na prahu rozlišení (pre-Planckův fous).</li>
+        </ul>
+      </div>
+    </div>
+    <blockquote style="margin-top: 16px;">
+      Poznání není dobytí hladkého dna, ale pohyb mezi fraktálními facetami s vědomím aktuálního měřítka.
+    </blockquote>
+  </section>
+
+  <!-- 17 · OHYB SVĚTLA, ŠTĚRBINA A INTERFERENCE -->
+  <section class="slide" data-title="Ohyb světla, štěrbina a interference">
+    <header class="sketch-header">
+      <div class="sketch-title"><span class="sketch-cat">V · Vlna, Biject &amp; Turbulence</span></div>
+      <div class="sketch-num">Slajd 17 / 23 · 03:07:34 – 03:07:43</div>
+    </header>
+    <h1 class="slide-title">Ohyb světla, štěrbina a interference</h1>
+    <div class="cols-2">
+      <div>
+        <p>Po šesti minutách vstupuje do hry vlnová a kvantová optika: <strong>ohyb světla</strong> (<code>03:07:34</code>) a devět sekund nato <strong>štěrbina a interference</strong> (<code>03:07:43</code>).</p>
+        <ul>
+          <li><strong>Difrakce (ohyb):</strong> na ostré hraně neplatí přímočarý stín — vlna se ohýbá za okraj překážky. Hranice opět není pasivní čára, ale zdroj nového vlnění (Huygens–Fresnelův princip).</li>
+          <li><strong>Dvouštěrbinový experiment (Young 1801; jednotlivé fotony/elektrony):</strong> průchodem dvěma štěrbinami se sčítají <em>amplitudy</em> s fází, nikoli klasické pravděpodobnosti.</li>
+          <li><strong>Interferenční obrazec:</strong> tam, kde se vlny sejdou ve fázi, vzniká maximum; v protifázi se dvě světla vzájemně vyruší v tmu.</li>
+        </ul>
+      </div>
+      <div class="col-rule">
+        <pre><code>// Podmínka interferenčních maxim:
+d · sin(α) = k · λ      (k ∈ ℤ)
+
+// Intenzita dvou štěrbin (šířka a, rozteč d):
+I(α) = I₀ · cos²(β) · (sin(γ) / γ)²
+kde β = (π d sin α) / λ
+    γ = (π a sin α) / λ</code></pre>
+        <p class="note">Obálka ohybu jedné štěrbiny <code>sinc²(γ)</code> moduluje jemné interferenční proužky dvou štěrbin <code>cos²(β)</code> — dvě vnořená měřítka na jediném stínítku.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 18 · EXPERIMENT 04: ŠTĚRBINA A INTERFERENCE -->
+  <section class="slide" data-title="Experiment: štěrbina a interference">
+    <header class="sketch-header">
+      <div class="sketch-title"><span class="sketch-cat">V · Živý experiment</span></div>
+      <div class="sketch-num">Slajd 18 / 23 · Laboratoř optiky</div>
+    </header>
+    <h1 class="slide-title">Laboratoř štěrbiny: ohyb, interference a měření cesty</h1>
+    <div class="cols-2">
+      <div>
+        <figure>
+          <div class="diagram-box dark"><canvas id="slit-canvas" width="480" height="295"></canvas></div>
+          <div class="lab-controls">
+            <label>rozteč d: <input id="slit-d" type="range" min="14" max="60" value="32"></label>
+            <label>vln. délka λ: <input id="slit-lam" type="range" min="10" max="36" value="18"></label>
+            <button class="kbtn" id="slit-det" type="button">detektor cesty: VYP</button>
+          </div>
+          <figcaption>Experiment 04 — Horní část: vlnové pole za dvěma štěrbinami; vpravo intenzita na stínítku. Zapnutím „detektoru cesty“ interferenční proužky zmizí (komplementarita).</figcaption>
+        </figure>
+      </div>
+      <div class="col-rule">
+        <h2>Co dělá tlačítko „detektor cesty“</h2>
+        <ul>
+          <li><strong>Detektor VYP:</strong> nevíme, kterou štěrbinou kvantum prošlo — sčítáme amplitudy <code>|ψ₁ + ψ₂|²</code> → ostré proužky interference.</li>
+          <li><strong>Detektor ZAP:</strong> určíme konkrétní cestu — fázová koherence se zničí, sčítáme jen pravděpodobnosti <code>|ψ₁|² + |ψ₂|²</code> → proužky zmizí.</li>
+        </ul>
+        <p class="note" style="margin-top: 10px;">Přesně tady, patnáct sekund po štěrbině, přichází do logu další jméno: <strong>Bohrův úsměv</strong>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 19 · BOHRŮV ÚSMĚV -->
+  <section class="slide" data-title="Bohrův úsměv">
+    <header class="sketch-header">
+      <div class="sketch-title"><span class="sketch-cat">V · Vlna, Biject &amp; Turbulence</span></div>
+      <div class="sketch-num">Slajd 19 / 23 · 03:07:58</div>
+    </header>
+    <h1 class="slide-title">Bohrův úsměv: komplementarita a konec jednoho pohledu</h1>
+    <div class="cols-2">
+      <div>
+        <p>Niels Bohr (1885–1962) na Solvayských kongresech (1927, 1930) čelil Einsteinovým myšlenkovým experimentům se štěrbinou na pružině a krabicí s fotonem — pokaždé s klidným úsměvem ukázal, že sám měřicí aparát podléhá kvantové neurčitosti.</p>
+        <ul>
+          <li><strong>Princip komplementarity:</strong> vlnový projev (interference) a částicový projev (známá dráha) se vzájemně vylučují v témže uspořádání, ale teprve dohromady vyčerpávají popis jevu.</li>
+          <li><strong>Vazba na pátou dimenzi:</strong> nelze současně nahlížet dvě vzájemně neslučitelné facety téhož objektu bez změny aparátu.</li>
+          <li><strong>Proč „úsměv“:</strong> ne ironie z nadřazenosti, ale klid z přijetí, že příroda nemá povinnost vyhovět klasickým šuplíkům.</li>
+        </ul>
+      </div>
+      <div class="col-rule">
+        <blockquote>
+          Contraria non contradictoria, sed complementa sunt.
+          <cite>Niels Bohr (1947) — Protiklady nejsou rozpory, ale doplňky.</cite>
+        </blockquote>
+        <table class="data">
+          <thead><tr><th>Nastavení aparátu</th><th>Viditelná faceta</th><th>Skrytá faceta</th></tr></thead>
+          <tbody>
+            <tr><td>Volná dvouštěrbina</td><td>fáze, interference</td><td>konkrétní dráha</td></tr>
+            <tr><td>Detektor u štěrbiny</td><td>lokalizovaná částice</td><td>interferenční vzor</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 20 · KOFŮV BIJECT -->
+  <section class="slide" data-title="Kofův biject">
+    <header class="sketch-header">
+      <div class="sketch-title"><span class="sketch-cat">V · Vlna, Biject &amp; Turbulence</span></div>
+      <div class="sketch-num">Slajd 20 / 23 · 03:09:07</div>
+    </header>
+    <h1 class="slide-title">Kofův biject: kdy platí 1:1 a kdy se most trhá</h1>
+    <div class="cols-2">
+      <div>
+        <p>V matematice je <strong>bijekce</strong> (<code>f: A ⇄ B</code>) zobrazení současně prosté (injektivní) a na (surjektivní): každý prvek z <code>A</code> má právě jeden protějšek v <code>B</code> a existuje bezeztrátová inverze <code>f⁻¹</code>.</p>
+        <ul>
+          <li><strong>Napětí s větou z 02:59:</strong> mezi <em>today</em> a <em>dnes</em> nebo mezi vlnou a částicí globální bijekce neexistuje — přesto se náš mozek i náš kód o bijekci neustále pokouší.</li>
+          <li><strong>Kofův biject (formulace):</strong> přesný 1:1 most mezi dvěma doménami (hmota ↔ model, kód ↔ zvuk, signál ↔ paměť) lze zkonstruovat <em>pouze v ohraničené facetě</em> za cenu explicitní hranice. Jakmile překročíme štěrbinu či měřítko, z bijekce se stává ztrátová projekce.</li>
+        </ul>
+      </div>
+      <figure>
+        <div class="diagram-box">
+          <svg viewBox="0 0 420 245" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Srovnání bijekce 1:1 a ztrátové projekce">
+            <rect width="420" height="245" fill="#ffffff"/>
+            <text x="16" y="22" font-family="monospace" font-size="11" fill="#111111" font-weight="700">LOKÁLNÍ BIJECT (f: A ⇄ B)</text>
+            <rect x="24" y="38" width="90" height="76" fill="#f6f6f3" stroke="#111111"/>
+            <rect x="220" y="38" width="90" height="76" fill="#f6f6f3" stroke="#111111"/>
+            <circle cx="69" cy="56" r="3.5" fill="#111111"/><circle cx="265" cy="56" r="3.5" fill="#111111"/>
+            <circle cx="69" cy="76" r="3.5" fill="#111111"/><circle cx="265" cy="76" r="3.5" fill="#111111"/>
+            <circle cx="69" cy="96" r="3.5" fill="#111111"/><circle cx="265" cy="96" r="3.5" fill="#111111"/>
+            <line x1="74" y1="56" x2="260" y2="56" stroke="#111111" stroke-width="1.3"/>
+            <line x1="74" y1="76" x2="260" y2="76" stroke="#111111" stroke-width="1.3"/>
+            <line x1="74" y1="96" x2="260" y2="96" stroke="#111111" stroke-width="1.3"/>
+            <text x="322" y="70" font-family="monospace" font-size="10" fill="#111111">∃ f⁻¹</text>
+            <text x="322" y="86" font-family="monospace" font-size="10" fill="#666662">beze ztráty</text>
+
+            <text x="16" y="142" font-family="monospace" font-size="11" fill="#8a1f11" font-weight="700">PŘEKROČENÍ FACETY (TODAY ≠ DNES)</text>
+            <rect x="24" y="156" width="90" height="74" fill="#f6f6f3" stroke="#8a1f11"/>
+            <rect x="220" y="156" width="90" height="74" fill="#f6f6f3" stroke="#8a1f11"/>
+            <circle cx="69" cy="172" r="3.5" fill="#111111"/><circle cx="265" cy="182" r="3.5" fill="#8a1f11"/>
+            <circle cx="69" cy="192" r="3.5" fill="#111111"/><circle cx="265" cy="212" r="3.5" fill="#666662"/>
+            <circle cx="69" cy="212" r="3.5" fill="#111111"/>
+            <line x1="74" y1="172" x2="260" y2="182" stroke="#8a1f11" stroke-width="1.2"/>
+            <line x1="74" y1="192" x2="260" y2="182" stroke="#8a1f11" stroke-width="1.2"/>
+            <line x1="74" y1="212" x2="185" y2="212" stroke="#8a1f11" stroke-width="1.2" stroke-dasharray="3,3"/>
+            <text x="322" y="188" font-family="monospace" font-size="10" fill="#8a1f11">kolize +</text>
+            <text x="322" y="204" font-family="monospace" font-size="10" fill="#8a1f11">zbytek</text>
+          </svg>
+        </div>
+        <figcaption>Obr. 03 — Bijekce je vratná jen uvnitř vymezené facety; při překročení jazyka nebo měřítka vznikají kolize a nepokryté zbytky.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 21 · TURBULENCE::: PUSH A POP -->
+  <section class="slide" data-title="Turbulence::: push a pop">
+    <header class="sketch-header">
+      <div class="sketch-title"><span class="sketch-cat">V · Vlna, Biject &amp; Turbulence</span></div>
+      <div class="sketch-num">Slajd 21 / 23 · 03:10:11</div>
+    </header>
+    <h1 class="slide-title"><code>turbulence::: push a pop</code> — kaskáda vírů jako zásobník</h1>
+    <div class="cols-2">
+      <div>
+        <p>Poslední záznam noci spojuje hydrodynamiku s architekturou paměti stroje. Nad kritickým Reynoldsovým číslem se klidné laminární proudění láme do <strong>turbulence</strong> — hierarchie do sebe vnořených vírů.</p>
+        <ul>
+          <li><strong>Richardson–Kolmogorovova kaskáda (1922/1941):</strong> velké víry předávají kinetickou energii menším a menším vírům (spektrum <code>E(k) ~ k⁻⁵/³</code>), až se na Kolmogorovově měřítku <code>η</code> energie rozpustí viskozitou v teplo.</li>
+          <li><strong>Zásobník (<code>push</code> / <code>pop</code>):</strong> každý vstup do jemnějšího víru nebo nové facety je <code>push(kontext)</code>. Zpětné vynoření k celku je <code>pop()</code>.</li>
+          <li><strong>Uzavření kruhu:</strong> Mandelbrotův syndrom = nekonečné <code>push</code> bez <code>pop</code> (přetečení zásobníku). Zdravá práce v turbulenci drží rovnováhu obou operací.</li>
+        </ul>
+      </div>
+      <div class="col-rule">
+        <pre><code>┌─────────────────────────────────┐
+│  hladina / laminární celek      │ ← pop()
+├─────────────────────────────────┤
+│   velký vír (makro faceta)      │   ↑
+├─────────────────────────────────┤   │ návrat
+│    menší vír (štěrbina / jazyk) │   │
+├─────────────────────────────────┤   ↓ push()
+│     Kolmogorovovo η / l_P fous  │ (disipace)
+└─────────────────────────────────┘
+
+// pravidlo přežití v turbulenci:
+depth(push) − depth(pop) == 0</code></pre>
+        <p class="note">Všimni si symetrie: začali jsme na <em>klidné hladině kapky</em> (povrchové napětí) a končíme v <em>turbulenci</em> — kde jen kázeň <code>push</code> a <code>pop</code> brání rozpadu kontextu.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 22 · PROVOZNÍ MANUÁL -->
+  <section class="slide" data-title="Provozní manuál">
+    <header class="sketch-header">
+      <div class="sketch-title"><span class="sketch-cat">V · Praxe</span></div>
+      <div class="sketch-num">Slajd 22 / 23</div>
+    </header>
+    <h1 class="slide-title">Pět provozních pravidel z nočního logu</h1>
+    <ol style="margin-top: 10px;">
+      <li><strong>Pojmenuj svou facetu předem:</strong> z jakého úhlu a v jakém měřítku měříš? Měření jedné cesty potlačí interferenci druhé (Bohrův úsměv).</li>
+      <li><strong>Respektuj pohodlí systému:</strong> nehledej složitou konstrukci tam, kde rovnováha stojí na minimální ploše a minimálním výdeji energie (<code>δS = 0</code>).</li>
+      <li><strong>Hlídej meze bijekce:</strong> <em>today</em> není <em>dnes</em> a kočka není pes. Kofův biject platí lokálně — za hranou facety zapiš ztrátu místo falešného rovnítka.</li>
+      <li><strong>Stanov si vlastní Planckův práh:</strong> rozhodni dopředu, kde přestaneš zoomovat, aby tě nepohltil Mandelbrotův syndrom.</li>
+      <li><strong>Ke každému <code>push</code> měj připravené <code>pop</code>:</strong> v turbulenci detailů přežije jen ten, kdo se dokáže vynořit zpět na hladinu celku.</li>
+    </ol>
+  </section>
+
+  <!-- 23 · ZÁVĚR A DISKUSE -->
+  <section class="slide" data-title="Závěr a diskuse">
+    <header class="sketch-header">
+      <div class="sketch-title"><span class="sketch-cat">V · Epilog</span></div>
+      <div class="sketch-num">Slajd 23 / 23 · 02:31 → 03:10</div>
+    </header>
+    <h1 class="slide-title">Úplný oblouk (16 bodů) &amp; otázky do sálu</h1>
+    <div class="cols-2">
+      <div>
+        <pre><code>02:31  žitá transcendence        (vstup zkušeností)
+02:35  povrchové napětí kapalin  (rozhraní nese tah)
+02:36  pohodlí vesmíru           (úspornost δS = 0)
+02:45  nahlížení hmoty  \_ (     (pozorovatel + zlom)
+02:48  pre-Planckův fous         (konec pravítka)
+02:49  5. dimenze = Faceta       (úhel pohledu = osa)
+02:51  [prázdný záznam]          (8 minut ticha)
+02:59  Today ≠ dnes, kočka ≠ pes (nepřevoditelnost)
+03:01  Mandelbrotův syndrom      (past nekonečna)
+03:01  Fraktální facety          (zanoření plošek)
+03:07  ohyb světla + štěrbina    (difrakce &amp; fáze)
+03:07  Bohrův úsměv              (komplementarita)
+03:09  Kofův biject              (lokální 1:1 most)
+03:10  turbulence::: push a pop  (zásobník škál)</code></pre>
+      </div>
+      <div class="col-rule">
+        <h2>Otázky k diskusi</h2>
+        <ul>
+          <li>Kde ve vaší práci končí lokální bijekce a začíná ztrátový překlad?</li>
+          <li>Co vám v reálném provozu funguje jako spolehlivé <code>pop()</code> z turbulence?</li>
+          <li>Který jev ve vašem oboru vyžaduje Bohrův úsměv — dva neslučitelné, ale nutné pohledy?</li>
+        </ul>
+        <p class="note" style="margin-top: 16px;">
+          Zdroj: <code>~/src/now/log</code> (21. 12. 2026) · tisková sazba: <code>slides.pdf</code> &amp; Konzdat XL<br>
+          Kryštof Pešek (kof) &amp; Techné<br>
+          --τέχνη &amp; kof
+        </p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="meta-bar">
+  <div class="nav-group">
+    <button class="kbtn" id="prev-btn" type="button">← předchozí</button>
+    <button class="kbtn" id="next-btn" type="button">další →</button>
+    <select class="kselect" id="slide-jump" aria-label="Přejít na slajd"></select>
+  </div>
+  <div class="nav-group">
+    <button class="kbtn" id="dive-btn" type="button" title="Rozbalit/sbalit ponory na slajdu">[d] ponory</button>
+    <button class="kbtn" id="overview-btn" type="button" title="Přepnout všechny slajdy pod sebe">[o] přehled</button>
+    <button class="kbtn" id="fs-btn" type="button" title="Celá obrazovka">[f] fullscreen</button>
+    <span id="indicator">01 / 23</span>
+  </div>
+</footer>
+<div id="progress-track"><div id="progress-bar"></div></div>
+
+<script>
+(function () {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  const prevBtn = document.getElementById('prev-btn');
+  const nextBtn = document.getElementById('next-btn');
+  const diveBtn = document.getElementById('dive-btn');
+  const overviewBtn = document.getElementById('overview-btn');
+  const fsBtn = document.getElementById('fs-btn');
+  const jumpSelect = document.getElementById('slide-jump');
+  const indicator = document.getElementById('indicator');
+  const progressBar = document.getElementById('progress-bar');
+
+  let current = 0;
+  let overview = false;
+
+  slides.forEach((s, i) => {
+    const num = String(i + 1).padStart(2, '0');
+    const title = s.getAttribute('data-title') || `Slajd ${num}`;
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = `${num} · ${title}`;
+    jumpSelect.appendChild(opt);
+  });
+
+  function showSlide(idx, updateHash = true) {
+    if (idx < 0) idx = 0;
+    if (idx >= total) idx = total - 1;
+    current = idx;
+    slides.forEach((s, i) => s.classList.toggle('active', i === current));
+    slides[current].scrollTop = 0;
+
+    const num = String(current + 1).padStart(2, '0');
+    const tot = String(total).padStart(2, '0');
+    indicator.textContent = `${num} / ${tot}`;
+    progressBar.style.width = `${((current + 1) / total) * 100}%`;
+    jumpSelect.value = String(current);
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === total - 1;
+    diveBtn.disabled = slides[current].querySelectorAll('details.dive').length === 0;
+
+    if (updateHash && !overview) history.replaceState(null, '', `#${num}`);
+  }
+
+  function toggleOverview() {
+    overview = !overview;
+    document.body.classList.toggle('overview-mode', overview);
+    document.body.classList.toggle('deck-mode', !overview);
+    overviewBtn.textContent = overview ? '[o] prezentace' : '[o] přehled';
+    if (!overview) showSlide(current, true);
+    else slides[current].scrollIntoView({ behavior: 'auto', block: 'start' });
+  }
+
+  function toggleDives() {
+    const scope = overview ? document : slides[current];
+    const items = Array.from(scope.querySelectorAll('details.dive'));
+    if (!items.length) return;
+    const anyClosed = items.some(d => !d.open);
+    items.forEach(d => { d.open = anyClosed; });
+  }
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+    else if (document.exitFullscreen) document.exitFullscreen();
+  }
+
+  prevBtn.addEventListener('click', () => showSlide(current - 1));
+  nextBtn.addEventListener('click', () => showSlide(current + 1));
+  diveBtn.addEventListener('click', toggleDives);
+  overviewBtn.addEventListener('click', toggleOverview);
+  fsBtn.addEventListener('click', toggleFullscreen);
+  jumpSelect.addEventListener('change', (e) => {
+    const idx = parseInt(e.target.value, 10);
+    if (overview) { current = idx; slides[idx].scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    else showSlide(idx);
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && overview) { toggleOverview(); return; }
+    if (e.target.closest('select, input, textarea')) return;
+    if (e.key === 'o' || e.key === 'O') { e.preventDefault(); toggleOverview(); return; }
+    if (e.key === 'd' || e.key === 'D') { e.preventDefault(); toggleDives(); return; }
+    if (e.key === 'f' || e.key === 'F') { e.preventDefault(); toggleFullscreen(); return; }
+    if (overview) return;
+    if (e.key === ' ' && e.target.closest('summary, button, a')) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); showSlide(current + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); showSlide(current - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); showSlide(0); }
+    else if (e.key === 'End') { e.preventDefault(); showSlide(total - 1); }
+  });
+
+  /* === EXPERIMENT 01: Povrchové napětí kapky (Slajd 05) === */
+  const dropCanvas = document.getElementById('drop-canvas');
+  const dropTheta = document.getElementById('drop-theta');
+  const dropReadout = document.getElementById('drop-readout');
+  function drawDrop() {
+    if (!dropCanvas) return;
+    const ctx = dropCanvas.getContext('2d');
+    const W = dropCanvas.width, H = dropCanvas.height;
+    const deg = parseFloat(dropTheta.value);
+    const th = deg * Math.PI / 180;
+    const baseY = 198, cx = W / 2;
+    const denom = Math.max(0.08, th - Math.sin(th) * Math.cos(th));
+    const R = Math.sqrt(10000 / denom);
+    const cy = baseY + R * Math.cos(th);
+
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#e7e7e2'; ctx.fillRect(0, baseY, W, H - baseY);
+    ctx.strokeStyle = '#111111'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(16, baseY); ctx.lineTo(W - 16, baseY); ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, -Math.PI / 2 - th, -Math.PI / 2 + th, false);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(24, 24, 24, 0.08)'; ctx.fill();
+    ctx.strokeStyle = '#111111'; ctx.lineWidth = 2; ctx.stroke();
+
+    const contactX = cx + R * Math.sin(th);
+    ctx.strokeStyle = '#8a1f11'; ctx.lineWidth = 1.4; ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.moveTo(contactX, baseY);
+    ctx.lineTo(contactX - Math.cos(th) * 54, baseY - Math.sin(th) * 54);
+    ctx.stroke(); ctx.setLineDash([]);
+
+    ctx.fillStyle = '#111111'; ctx.font = '11px monospace';
+    ctx.fillText(`R = ${R.toFixed(1)} px`, 16, 22);
+    ctx.fillText(`Δp ~ 2γ/R = ${(200 / R).toFixed(2)} rel.`, 16, 38);
+    ctx.fillStyle = '#8a1f11';
+    ctx.fillText(`θ = ${deg}°`, Math.min(W - 70, contactX + 8), baseY - 8);
+    const regime = deg < 75 ? 'smáčivá (adheze)' : (deg > 105 ? 'hydrofobní (koheze)' : 'přechodové rozhraní');
+    dropReadout.textContent = `θ = ${deg}° · ${regime}`;
+  }
+  if (dropTheta) { dropTheta.addEventListener('input', drawDrop); drawDrop(); }
+
+  /* === EXPERIMENT 02: 5D Faceta (Slajd 10) === */
+  const facetCanvas = document.getElementById('facet-canvas');
+  const facetRx = document.getElementById('facet-rx');
+  const facetRy = document.getElementById('facet-ry');
+  const facetSc = document.getElementById('facet-sc');
+  const facetAutoBtn = document.getElementById('facet-auto');
+  const facetStats = document.getElementById('facet-stats');
+  let facetAuto = false;
+  const octVerts = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+  const octFaces = [[0,2,4],[2,1,4],[1,3,4],[3,0,4],[2,0,5],[1,2,5],[3,1,5],[0,3,5]];
+
+  function drawFacet() {
+    if (!facetCanvas) return;
+    const ctx = facetCanvas.getContext('2d');
+    const W = facetCanvas.width, H = facetCanvas.height;
+    const ax = parseFloat(facetRx.value) * Math.PI / 180;
+    const ay = parseFloat(facetRy.value) * Math.PI / 180;
+    const sc = parseFloat(facetSc.value);
+    const cosY = Math.cos(ax), sinY = Math.sin(ax), cosX = Math.cos(ay), sinX = Math.sin(ay);
+    const tr = octVerts.map(([x,y,z]) => {
+      const x1 = x * cosY + z * sinY, z1 = -x * sinY + z * cosY;
+      return [x1, y * cosX - z1 * sinX, y * sinX + z1 * cosX];
+    });
+    const proj = ([x,y,z]) => { const d = 3.2, k = sc * d / (d - z); return [W/2 + x*k, H/2 - y*k]; };
+
+    ctx.fillStyle = '#111111'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#252525'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(W/2, 12); ctx.lineTo(W/2, H-12); ctx.moveTo(12, H/2); ctx.lineTo(W-12, H/2); ctx.stroke();
+
+    const fdata = octFaces.map((f, idx) => {
+      const a = tr[f[0]], b = tr[f[1]], c = tr[f[2]];
+      const u = [b[0]-a[0], b[1]-a[1], b[2]-a[2]], v = [c[0]-a[0], c[1]-a[1], c[2]-a[2]];
+      const nx = u[1]*v[2]-u[2]*v[1], ny = u[2]*v[0]-u[0]*v[2], nz = u[0]*v[1]-u[1]*v[0];
+      const len = Math.hypot(nx, ny, nz) || 1;
+      return { idx, f, nz: nz/len, cz: (a[2]+b[2]+c[2])/3 };
+    }).sort((p,q) => p.cz - q.cz);
+
+    let best = fdata[0], vis = 0;
+    fdata.forEach(fd => { if (fd.nz > 0) vis++; if (fd.nz > best.nz) best = fd; });
+    fdata.forEach(fd => {
+      const pts = fd.f.map(vi => proj(tr[vi]));
+      ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); ctx.lineTo(pts[1][0], pts[1][1]); ctx.lineTo(pts[2][0], pts[2][1]); ctx.closePath();
+      if (fd.idx === best.idx) { ctx.fillStyle = 'rgba(255,204,0,0.28)'; ctx.fill(); ctx.strokeStyle = '#ffcc00'; ctx.lineWidth = 2; ctx.stroke(); }
+      else if (fd.nz > 0) { ctx.fillStyle = 'rgba(246,246,243,0.06)'; ctx.fill(); ctx.strokeStyle = '#dcdcd6'; ctx.lineWidth = 1.2; ctx.stroke(); }
+      else { ctx.strokeStyle = '#444440'; ctx.lineWidth = 0.8; ctx.setLineDash([3,3]); ctx.stroke(); ctx.setLineDash([]); }
+    });
+    const bp = best.f.map(vi => proj(tr[vi]));
+    ctx.fillStyle = '#ffcc00'; ctx.font = 'bold 12px monospace';
+    ctx.fillText(`F${best.idx+1}`, (bp[0][0]+bp[1][0]+bp[2][0])/3 - 8, (bp[0][1]+bp[1][1]+bp[2][1])/3 + 4);
+    if (facetStats) facetStats.textContent = `čelní faceta:  F${best.idx+1} / 8\nnormála z:     ${best.nz.toFixed(3)}\nviditelných:   ${vis} / 8 stěn\nměřítko s:     ${sc} px`;
+  }
+  if (facetRx) {
+    [facetRx, facetRy, facetSc].forEach(el => el.addEventListener('input', drawFacet));
+    facetAutoBtn.addEventListener('click', () => { facetAuto = !facetAuto; facetAutoBtn.textContent = facetAuto ? 'stop rotace' : 'auto-rotace'; });
+    drawFacet();
+    setInterval(() => { if (!facetAuto) return; facetRx.value = String((parseFloat(facetRx.value)+1.5)%360); facetRy.value = String((parseFloat(facetRy.value)+0.7)%360); drawFacet(); }, 45);
+  }
+
+  /* === EXPERIMENT 03: Mandelbrotův syndrom (Slajd 15) === */
+  const mCanvas = document.getElementById('mandel-canvas');
+  const mReset = document.getElementById('mandel-reset');
+  const mPreset = document.getElementById('mandel-preset');
+  const mReadout = document.getElementById('mandel-readout');
+  let mCx = -0.65, mCy = 0.0, mSpan = 3.2;
+
+  function renderMandel() {
+    if (!mCanvas) return;
+    const ctx = mCanvas.getContext('2d');
+    const W = mCanvas.width, H = mCanvas.height;
+    const img = ctx.createImageData(W, H), data = img.data;
+    const zoom = 3.2 / mSpan;
+    const maxIter = Math.min(480, Math.floor(80 + 36 * Math.log10(Math.max(1, zoom))));
+    const aspect = H / W, xMin = mCx - mSpan/2, yMin = mCy - (mSpan*aspect)/2;
+    const dx = mSpan / W, dy = (mSpan * aspect) / H;
+    for (let py = 0; py < H; py++) {
+      const ci = yMin + py * dy;
+      for (let px = 0; px < W; px++) {
+        const cr = xMin + px * dx;
+        let zr = 0, zi = 0, zr2 = 0, zi2 = 0, it = 0;
+        while (zr2 + zi2 <= 4 && it < maxIter) { zi = 2*zr*zi + ci; zr = zr2 - zi2 + cr; zr2 = zr*zr; zi2 = zi*zi; it++; }
+        const off = (py * W + px) * 4;
+        if (it === maxIter) { data[off] = 17; data[off+1] = 17; data[off+2] = 17; data[off+3] = 255; }
+        else {
+          const t = it / maxIter;
+          if (t > 0.72) { data[off] = 255; data[off+1] = 204; data[off+2] = 0; data[off+3] = 255; }
+          else { const v = Math.floor(246 - 210 * Math.pow(t, 0.55)); data[off] = v; data[off+1] = v; data[off+2] = Math.max(0, v-4); data[off+3] = 255; }
+        }
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    const zStr = zoom >= 1e5 ? zoom.toExponential(1) : Math.round(zoom).toString();
+    mReadout.textContent = `zoom: ${zStr}× · iter: ${maxIter}`;
+  }
+  if (mCanvas) {
+    mCanvas.addEventListener('click', (e) => {
+      const rect = mCanvas.getBoundingClientRect();
+      const fx = (e.clientX - rect.left) / rect.width, fy = (e.clientY - rect.top) / rect.height;
+      const aspect = mCanvas.height / mCanvas.width;
+      mCx = (mCx - mSpan/2) + fx * mSpan; mCy = (mCy - (mSpan*aspect)/2) + fy * (mSpan*aspect);
+      mSpan /= 3.0; renderMandel();
+    });
+    mReset.addEventListener('click', () => { mCx = -0.65; mCy = 0.0; mSpan = 3.2; renderMandel(); });
+    mPreset.addEventListener('click', () => { mCx = -0.743643887; mCy = 0.131825904; mSpan = 0.008; renderMandel(); });
+    renderMandel();
+  }
+
+  /* === EXPERIMENT 04: Dvouštěrbinová interference & Bohr (Slajd 18) === */
+  const sCanvas = document.getElementById('slit-canvas');
+  const sD = document.getElementById('slit-d');
+  const sLam = document.getElementById('slit-lam');
+  const sDetBtn = document.getElementById('slit-det');
+  let slitDetOn = false;
+
+  function renderSlit() {
+    if (!sCanvas) return;
+    const ctx = sCanvas.getContext('2d');
+    const W = sCanvas.width, H = sCanvas.height;
+    const img = ctx.createImageData(W, H), data = img.data;
+    const slitX = 48;
+    const screenX = W - 78;
+    const d = parseFloat(sD.value);
+    const lam = parseFloat(sLam.value);
+    const k = (2 * Math.PI) / lam;
+    const y1 = H / 2 - d, y2 = H / 2 + d;
+
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < screenX; x++) {
+        const off = (y * W + x) * 4;
+        if (x < slitX) {
+          // rovinná vlna před štěrbinou
+          const v = Math.floor(26 + 22 * Math.cos(k * x));
+          data[off] = v; data[off+1] = v; data[off+2] = v; data[off+3] = 255;
+        } else if (x <= slitX + 4) {
+          const inGap = Math.abs(y - y1) < 5 || Math.abs(y - y2) < 5;
+          const v = inGap ? 255 : 95;
+          data[off] = inGap ? 255 : v; data[off+1] = inGap ? 204 : v; data[off+2] = inGap ? 0 : v; data[off+3] = 255;
+        } else {
+          const r1 = Math.hypot(x - slitX, y - y1) + 1e-4;
+          const r2 = Math.hypot(x - slitX, y - y2) + 1e-4;
+          let inten;
+          if (!slitDetOn) {
+            const re = Math.cos(k * r1) / Math.sqrt(r1) + Math.cos(k * r2) / Math.sqrt(r2);
+            const im = Math.sin(k * r1) / Math.sqrt(r1) + Math.sin(k * r2) / Math.sqrt(r2);
+            inten = (re * re + im * im) * 18;
+          } else {
+            inten = (1 / r1 + 1 / r2) * 18;
+          }
+          const v = Math.min(245, Math.floor(17 + inten * 228));
+          data[off] = v; data[off+1] = v; data[off+2] = Math.max(17, v - 8); data[off+3] = 255;
+        }
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+
+    // pravý panel: profil intenzity na stínítku
+    ctx.fillStyle = '#111111'; ctx.fillRect(screenX, 0, W - screenX, H);
+    ctx.strokeStyle = '#666662'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(screenX, 0); ctx.lineTo(screenX, H); ctx.stroke();
+
+    ctx.strokeStyle = slitDetOn ? '#dcdcd6' : '#ffcc00';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    for (let y = 0; y < H; y++) {
+      const r1 = Math.hypot(screenX - slitX, y - y1);
+      const r2 = Math.hypot(screenX - slitX, y - y2);
+      const dy = (y - H / 2) / (screenX - slitX);
+      const env = Math.exp(-dy * dy * 4.5);
+      let val;
+      if (!slitDetOn) {
+        const phase = k * (r1 - r2);
+        val = env * Math.pow(Math.cos(phase / 2), 2);
+      } else {
+        val = env * 0.55;
+      }
+      const px = screenX + 6 + val * (W - screenX - 16);
+      if (y === 0) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+    }
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffcc00'; ctx.font = '10px monospace';
+    ctx.fillText(slitDetOn ? 'Σ|ψ|²' : '|ψ₁+ψ₂|²', screenX + 8, 16);
+  }
+  if (sCanvas) {
+    sD.addEventListener('input', renderSlit);
+    sLam.addEventListener('input', renderSlit);
+    sDetBtn.addEventListener('click', () => {
+      slitDetOn = !slitDetOn;
+      sDetBtn.textContent = slitDetOn ? 'detektor cesty: ZAP' : 'detektor cesty: VYP';
+      renderSlit();
+    });
+    renderSlit();
+  }
+
+  const hashNum = parseInt((location.hash || '').replace('#', ''), 10);
+  showSlide(Number.isFinite(hashNum) ? hashNum - 1 : 0, false);
+})();
+</script>
+</body>
+</html>
