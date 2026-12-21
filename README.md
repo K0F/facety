@@ -1,10 +1,16 @@
-# facety — Fraktální facety, Kofův biject a turbulence
+# facety — série přednášek
 
-Přednáška typu FF z nočního logu `~/src/now/log` (21. 12. 2026, 02:31–03:10 CET, 16 záznamů).
+Web: https://kryštof.pešek.com/facety/ · Repo: https://github.com/K0F/facety
 
-- `slides.html` — katalogová prezentace (23 slajdů, 4 živé experimenty, ponory)
-- `slides.tex` / `slides.pdf` — Beamer (XeLaTeX), 18 stran
-- `SPEAKER_NOTES.md` / `speaker_notes.tex|pdf` — tahák pro přednášejícího
-- článek: `~/src/konzdat/clanky/40_fraktalni_facety_pohodli_vesmiru_a_kofuv_biject/`
+| # | Přednáška | Složka |
+|---|-----------|--------|
+| I | Friendly Fire (mediální archeologie, Vašulkovi) | [github.com/K0F/friendlyfire](https://github.com/K0F/friendlyfire), `/friendlyfire/` |
+| II | Fraktální facety, Kofův biject a turbulence (21. 12. 2026) | `01_fraktalni_facety/` |
 
---τέχνη & kof
+Každá přednáška: `slides.html` (katalogová prezentace), `slides.tex|pdf` (Beamer, XeLaTeX), `SPEAKER_NOTES.md` + `speaker_notes.tex|pdf`.
+
+Článek ke II.: `konzdat/clanky/40_fraktalni_facety_pohodli_vesmiru_a_kofuv_biject/`.
+
+Nasazení: `git push` → post-receive hook na boxC (`~/repos/facety.git`) vyexportuje `main` do `/var/www/html/kryštof/facety/`.
+
+CC0 1.0 · --τέχνη & kof

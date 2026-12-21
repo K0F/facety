@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>facety — série přednášek — kryštof.pešek.com</title>
+  <style>
+    @font-face {
+      font-family: "Semplice Regular";
+      src: url("/player/SempliceRegular.woff2") format("woff2"),
+           url("/player/SempliceRegular.ttf") format("truetype");
+      font-weight: 400;
+      font-style: normal;
+      font-display: block;
+    }
+    :root {
+      --bg: #f6f6f3; --surface: #ffffff; --surface-alt: #efefe9;
+      --fg: #181818; --strong: #000000; --muted: #666662;
+      --border: #d8d8d2; --border-strong: #181818; --amber: #ffcc00; --hover: #eaeae3;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f100f; --surface: #161716; --surface-alt: #1d1e1c;
+        --fg: #e2e2dc; --strong: #ffffff; --muted: #8c8c85;
+        --border: #2c2d2a; --border-strong: #e2e2dc; --hover: #222421;
+      }
+    }
+    * {
+      box-sizing: border-box;
+      border-radius: 0 !important;
+      font-family: "Semplice Regular", monospace !important;
+      font-size: 8px !important;
+      line-height: 12px !important;
+      font-weight: 400 !important;
+      font-style: normal !important;
+      font-synthesis: none !important;
+      font-kerning: none !important;
+      font-variant-ligatures: none !important;
+      -webkit-font-smoothing: none !important;
+      font-smooth: never !important;
+      text-rendering: optimizeSpeed !important;
+    }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); }
+    .top-bar {
+      background: #000000; color: var(--amber); padding: 4px 12px;
+      display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .top-bar a { color: var(--amber); text-decoration: none; }
+    .top-bar a:hover { text-decoration: underline; }
+    main { max-width: 760px; margin: 0 auto; padding: 20px 12px 40px; }
+    header {
+      border-bottom: 1px solid var(--border-strong); padding-bottom: 12px; margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0; text-transform: uppercase; background: var(--amber); color: #000000;
+      display: inline-block; padding: 2px 6px; border: 1px solid #000000;
+    }
+    .tagline { margin: 6px 0 0; color: var(--muted); }
+    section { margin-bottom: 20px; }
+    .sec-head {
+      display: flex; justify-content: space-between; align-items: baseline;
+      border-bottom: 1px solid var(--border-strong); padding-bottom: 4px; margin-bottom: 8px;
+      gap: 8px; flex-wrap: wrap;
+    }
+    h2 { margin: 0; text-transform: uppercase; color: var(--strong); }
+    .sec-note { color: var(--muted); }
+    .lecture {
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 8px 10px; margin-bottom: 8px;
+    }
+    .lecture-top {
+      display: flex; justify-content: space-between; align-items: baseline;
+      gap: 8px; margin-bottom: 4px; flex-wrap: wrap;
+    }
+    .lecture-title { color: var(--strong); text-transform: uppercase; }
+    .lecture-title a { color: var(--strong); text-decoration: none; }
+    .lecture-title a:hover { text-decoration: underline; }
+    .badge {
+      padding: 1px 4px; background: var(--surface-alt); border: 1px solid var(--border);
+      color: var(--muted); white-space: nowrap;
+    }
+    .badge.live { background: #000000; color: var(--amber); border-color: #000000; }
+    .desc { margin: 0 0 6px; color: var(--muted); }
+    .links { display: flex; gap: 4px; flex-wrap: wrap; }
+    .pill {
+      display: inline-block; padding: 3px 6px; border: 1px solid var(--border-strong);
+      background: var(--surface); color: var(--strong); text-decoration: none; text-transform: uppercase;
+    }
+    .pill:hover { background: var(--amber); color: #000000; border-color: #000000; }
+    pre.log {
+      margin: 6px 0 0; padding: 6px 8px; background: var(--surface-alt);
+      border: 1px solid var(--border); overflow-x: auto; white-space: pre; color: var(--fg);
+    }
+    footer {
+      margin-top: 24px; padding-top: 10px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: baseline;
+      gap: 10px; flex-wrap: wrap; color: var(--muted);
+    }
+    footer a { color: var(--fg); text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <span>KRYŠTOF PEŠEK // KOF · SELF-HOSTED ON BOXC (PRAGUE)</span>
+    <span><a href="/">KRYŠTOF.PEŠEK.COM</a> · CC0 1.0 · <a href="/key.asc" rel="pgpkey">PGP</a></span>
+  </div>
+
+  <main>
+    <header>
+      <h1>facety</h1>
+      <p class="tagline">série přednášek · mediální archeologie, fyzika rozhraní, jazyk · katalogové HTML slajdy, Beamer PDF a taháky</p>
+    </header>
+
+    <section id="serie">
+      <div class="sec-head">
+        <h2>Přednášky</h2>
+        <span class="sec-note">chronologicky · každá s HTML slajdy, PDF a poznámkami</span>
+      </div>
+
+      <div class="lecture">
+        <div class="lecture-top">
+          <span class="lecture-title"><a href="/friendlyfire/">I. Friendly Fire</a></span>
+          <span class="badge">LISTOPAD 2026</span>
+        </div>
+        <p class="desc">Mediální archeologie a resuscitace díla Woodyho a Steiny Vašulkových (The Brotherhood, Santa Fe 2016 → Špilberk 2016). Šablona celé řady: katalogové slajdy, odborná varianta, speaker notes.</p>
+        <div class="links">
+          <a class="pill" href="/friendlyfire/">WEB</a>
+          <a class="pill" href="/friendlyfire/slides_katalog.html">SLAJDY HTML</a>
+          <a class="pill" href="/friendlyfire/slides.pdf">PDF</a>
+          <a class="pill" href="/friendlyfire/speaker_notes.pdf">TAHÁK</a>
+        </div>
+      </div>
+
+      <div class="lecture">
+        <div class="lecture-top">
+          <span class="lecture-title"><a href="/facety/01_fraktalni_facety/slides.html">II. Fraktální facety, Kofův biject a turbulence</a></span>
+          <span class="badge live">21. 12. 2026 · 4 EXPERIMENTY</span>
+        </div>
+        <p class="desc">Od povrchového napětí kapalin a páté dimenze pohledu přes pre-Planckův fous, ohyb světla a Bohrův úsměv ke Kofovu bijectu a zásobníku push/pop. Zdroj: 16 záznamů [GENERAL] z now/log (02:31–03:10 CET). 23 slajdů, živé experimenty: kapka, oktaedr, Mandelbrot, dvouštěrbina.</p>
+        <div class="links">
+          <a class="pill" href="/facety/01_fraktalni_facety/slides.html">SLAJDY HTML</a>
+          <a class="pill" href="/facety/01_fraktalni_facety/slides.pdf">PDF (18 STR.)</a>
+          <a class="pill" href="/facety/01_fraktalni_facety/speaker_notes.pdf">TAHÁK PDF</a>
+          <a class="pill" href="/facety/01_fraktalni_facety/SPEAKER_NOTES.md">TAHÁK MD</a>
+          <a class="pill" href="https://github.com/K0F/facety">GITHUB</a>
+        </div>
+<pre class="log">02:31 žitá transcendence          02:59 today != dnes, kočka != pes
+02:35 povrchové napětí kapalin    03:01 Mandelbrotův syndrom
+02:36 pohodlí vesmíru             03:01 fraktální facety
+02:45 nahlížení hmoty  \_ (       03:07 ohyb světla · štěrbina · Bohrův úsměv
+02:48 pre-Planckův fous           03:09 Kofův biject
+02:49 pátá dimenze = Faceta       03:10 turbulence::: push a pop</pre>
+      </div>
+    </section>
+
+    <footer>
+      <div>
+        <a href="https://github.com/K0F/facety">github.com/K0F/facety</a>
+        &middot;
+        <a href="mailto:kryštof@pešek.com" rel="me">kryštof@pešek.com</a>
+        &middot;
+        <a href="/key.asc" rel="pgpkey">PGP klíč</a>
+      </div>
+      <div>boxC · zero-bloat small-web · --τέχνη &amp; kof</div>
+    </footer>
+  </main>
+</body>
+</html>
