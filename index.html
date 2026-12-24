@@ -14,16 +14,9 @@
       font-display: block;
     }
     :root {
-      --bg: #f6f6f3; --surface: #ffffff; --surface-alt: #efefe9;
-      --fg: #181818; --strong: #000000; --muted: #666662;
-      --border: #d8d8d2; --border-strong: #181818; --amber: #ffcc00; --hover: #eaeae3;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0f100f; --surface: #161716; --surface-alt: #1d1e1c;
-        --fg: #e2e2dc; --strong: #ffffff; --muted: #8c8c85;
-        --border: #2c2d2a; --border-strong: #e2e2dc; --hover: #222421;
-      }
+      --bg: #e6e6e6; --surface: #efefef; --surface-alt: #dcdcdc;
+      --fg: #181818; --strong: #000000; --muted: #525252;
+      --border: #b4b4b4; --border-strong: #181818; --amber: #ffcc00; --hover: #d4d4d4;
     }
     * {
       box-sizing: border-box;
@@ -134,7 +127,7 @@
       <div class="lecture">
         <div class="lecture-top">
           <span class="lecture-title"><a href="/facety/01_fraktalni_facety/slides.html">II. Fraktální facety, Kofův biject a turbulence</a></span>
-          <span class="badge live">21. 12. 2026 · 4 EXPERIMENTY</span>
+          <span class="badge">21. 12. 2026 · 4 EXPERIMENTY</span>
         </div>
         <p class="desc">Od povrchového napětí kapalin a páté dimenze pohledu přes pre-Planckův fous, ohyb světla a Bohrův úsměv ke Kofovu bijectu a zásobníku push/pop. Zdroj: 16 záznamů [GENERAL] z now/log (02:31–03:10 CET). 23 slajdů, živé experimenty: kapka, oktaedr, Mandelbrot, dvouštěrbina.</p>
         <div class="links">
@@ -150,6 +143,27 @@
 02:45 nahlížení hmoty  \_ (       03:07 ohyb světla · štěrbina · Bohrův úsměv
 02:48 pre-Planckův fous           03:09 Kofův biject
 02:49 pátá dimenze = Faceta       03:10 turbulence::: push a pop</pre>
+      </div>
+
+      <div class="lecture">
+        <div class="lecture-top">
+          <span class="lecture-title"><a href="/facety/02_zvuk_a_geometrie_prostoru/slides.html">III. Zvuk jako geometrie prostoru: od bytu ke katedrále sv. Víta</a></span>
+          <span class="badge live">24. 12. 2026 · 40 MIN · 5 ZVUKOVÝCH EXPERIMENTŮ</span>
+        </div>
+        <p class="desc">Impulzní odezva jako operátor a paměť architektury (57,3 m³ vs. ~103 000 m³). Stojaté vlny a axiální módy Soběslavské 23, slepá extrakce z 54 terénních nahrávek DR-05X, přímé Farinovo ESS měření (65,7 dB SNR), 3D BVH raytracing s vlhkostí ISO 9613-1 (21 °C, 40–60 % RH), živá WebAudio konvoluce .mid cembala a hard-RT LV2 plugin (UPOLS, 5,74 % CPU) pro Carlu.</p>
+        <div class="links">
+          <a class="pill" href="/facety/02_zvuk_a_geometrie_prostoru/slides.html">SLAJDY HTML (20)</a>
+          <a class="pill" href="/facety/02_zvuk_a_geometrie_prostoru/slides.pdf">PDF (18 STR.)</a>
+          <a class="pill" href="/facety/02_zvuk_a_geometrie_prostoru/speaker_notes.pdf">TAHÁK PDF</a>
+          <a class="pill" href="/facety/02_zvuk_a_geometrie_prostoru/SPEAKER_NOTES.md">TAHÁK MD</a>
+          <a class="pill" href="/ir/">IR KOMPARACE</a>
+          <a class="pill" href="https://git.pešek.com/kof/sv-vit-ir">GITEA</a>
+        </div>
+<pre class="log">EXP 01  axiální módy 6.35.25 (30,2 / 51,4 / 114,8 / 120,9 Hz) + živý tón
+EXP 02  Farina (2000) ESS sweep + separace harmonických HD2/HD3 před t0
+EXP 03  ISO 9613-1 vlhkost 20–80 % RH při 21 °C (+38 % na 8 kHz ve sv. Vítu)
+EXP 04  živý WebAudio ConvolverNode + 22_sarabande.mid (Observatoř ↔ Sv. Vít)
+EXP 05  UPOLS FFT (sv_vit_ir.lv2, 5,74 % CPU v Carle) + synchronní C99 A/B</pre>
       </div>
     </section>
 

@@ -1,0 +1,1421 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>III. ZVUK JAKO GEOMETRIE PROSTORU — facety · kryštof.pešek.com</title>
+<style>
+  @font-face {
+    font-family: "UniversLT";
+    src: url("/fonts/UniversLTStd.woff2") format("woff2");
+    font-weight: 400; font-style: normal; font-display: swap;
+  }
+  @font-face {
+    font-family: "UniversLT";
+    src: url("/fonts/UniversLTStd-Bold.woff2") format("woff2");
+    font-weight: 700; font-style: normal; font-display: swap;
+  }
+
+  :root {
+    --bg: #e6e6e6;
+    --surface: #efefef;
+    --surface-alt: #dcdcdc;
+    --fg: #181818;
+    --strong: #000000;
+    --muted: #525252;
+    --border: #b4b4b4;
+    --border-strong: #181818;
+    --code-bg: #dcdcdc;
+    --hover: #d4d4d4;
+    --amber: #ffcc00;
+    --warn: #8a1f11;
+    --font-head: "UniversLT", "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "IBM Plex Mono", "Terminus", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  * { box-sizing: border-box; border-radius: 0; }
+
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--fg);
+    font: 13.5px/1.55 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  body.deck-mode {
+    height: 100vh; overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+
+  #top-strip {
+    flex: 0 0 auto;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 6px 14px; padding: 5px 16px;
+    background: #000000; color: #e6e6e6; font-size: 11px; letter-spacing: 0.02em;
+  }
+  #top-strip .accent { color: var(--amber); }
+  #top-strip a { color: #e6e6e6; text-decoration: underline; text-underline-offset: 2px; }
+  #top-strip a:hover { color: var(--amber); }
+  #top-strip button.strip-btn {
+    background: #181818; color: var(--amber); border: 1px solid var(--amber);
+    padding: 1px 7px; font: inherit; font-size: 10.5px; cursor: pointer;
+  }
+  #top-strip button.strip-btn:hover { background: var(--amber); color: #000000; }
+
+  main#deck {
+    flex: 1 1 auto; position: relative;
+    width: 100%; max-width: 1120px; margin: 0 auto;
+    padding: 16px 22px 10px;
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+
+  body.overview-mode { height: auto; overflow: auto; }
+  body.overview-mode main#deck { overflow: visible; padding-bottom: 56px; }
+
+  .slide {
+    display: none; flex-direction: column; flex: 1 1 auto;
+    min-height: 0; overflow-y: auto; padding-right: 4px;
+  }
+  .slide.active { display: flex; }
+
+  body.overview-mode .slide {
+    display: flex; overflow: visible;
+    margin-bottom: 36px; padding-bottom: 24px;
+    border-bottom: 1.5px solid var(--border-strong);
+  }
+
+  header.slide-head {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
+    gap: 6px 14px; padding-bottom: 8px; margin-bottom: 14px;
+    border-bottom: 1px solid var(--border-strong);
+  }
+  .cat { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .time-tag { font-size: 11px; color: var(--muted); white-space: nowrap; }
+
+  h1.slide-title {
+    margin: 0 0 12px;
+    font-family: var(--font-head); font-weight: 700;
+    font-size: 24px; line-height: 1.2; letter-spacing: -0.01em; color: var(--strong);
+  }
+  h2 {
+    margin: 10px 0 6px;
+    font-family: var(--font-head); font-weight: 700;
+    font-size: 14px; text-transform: uppercase; letter-spacing: 0.02em; color: var(--strong);
+  }
+  p { margin: 0 0 9px; max-width: 82ch; }
+  strong { color: var(--strong); font-weight: 700; }
+  a { color: var(--strong); text-decoration: underline; text-underline-offset: 2px; }
+  a:hover { background: var(--hover); }
+
+  ul, ol { margin: 0 0 10px; padding: 0; list-style: none; }
+  ul li { position: relative; padding-left: 16px; margin-bottom: 6px; }
+  ul li::before { content: "—"; position: absolute; left: 0; color: var(--muted); }
+  ol { counter-reset: item; }
+  ol li { counter-increment: item; position: relative; padding-left: 24px; margin-bottom: 6px; }
+  ol li::before { content: counter(item) "."; position: absolute; left: 0; color: var(--muted); font-weight: 700; }
+
+  blockquote {
+    margin: 10px 0 12px; padding: 6px 12px;
+    border-left: 2.5px solid var(--strong); background: var(--surface);
+    max-width: 78ch;
+  }
+
+  .cols-2 { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: 18px 26px; align-items: start; }
+  .cols-2-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 26px; align-items: start; }
+  .cols-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 18px; align-items: start; }
+  @media (max-width: 860px) { .cols-2, .cols-2-eq, .cols-3 { grid-template-columns: 1fr; } }
+
+  .box { background: var(--surface); border: 1px solid var(--border); padding: 10px 12px; margin-bottom: 10px; }
+  .box.strong { border-color: var(--border-strong); }
+
+  .lab-box { background: var(--surface); border: 1px solid var(--border-strong); padding: 10px 12px; }
+  .lab-box canvas { display: block; width: 100%; height: auto; background: #f5f5f5; border: 1px solid var(--border); }
+  .lab-controls {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+    margin-top: 8px; padding: 7px 9px; background: var(--bg); border: 1px solid var(--border);
+    font-size: 11.5px;
+  }
+  .lab-controls label { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+  .lab-controls input[type="range"] { accent-color: #000000; width: 115px; }
+  .lab-readout { color: var(--strong); font-weight: 700; }
+
+  button {
+    background: var(--bg); color: var(--strong); border: 1px solid var(--border-strong);
+    padding: 4px 9px; font: inherit; font-size: 11.5px; cursor: pointer;
+  }
+  button:hover { background: var(--hover); }
+  button.primary, button.active { background: var(--strong); color: var(--bg); border-color: var(--strong); }
+  button.primary:hover { background: #303030; }
+
+  code { background: var(--code-bg); padding: 1px 4px; color: var(--strong); font-size: 0.94em; }
+  pre {
+    margin: 7px 0 9px; padding: 9px 12px;
+    background: var(--code-bg); border: 1px solid var(--border);
+    overflow-x: auto; font-size: 12px; line-height: 1.45;
+  }
+  pre code { background: transparent; padding: 0; }
+
+  table.data { width: 100%; border-collapse: collapse; font-size: 12px; margin: 6px 0 10px; }
+  table.data th {
+    text-align: right; font-weight: 700; color: var(--strong);
+    border-bottom: 1.5px solid var(--strong); background: var(--surface-alt);
+    padding: 5px 6px; font-size: 11px; text-transform: uppercase; white-space: nowrap;
+  }
+  table.data td {
+    text-align: right; padding: 4px 6px; border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  table.data th:first-child, table.data td:first-child { text-align: left; white-space: normal; }
+  table.data tr.hl { background: var(--surface-alt); font-weight: 700; }
+
+  details.dive { margin-top: 8px; border-top: 1px solid var(--border); padding-top: 6px; }
+  details.dive > summary {
+    cursor: pointer; font-size: 12px; color: var(--muted); list-style: none;
+    text-decoration: underline dotted; text-underline-offset: 3px;
+  }
+  details.dive > summary::-webkit-details-marker { display: none; }
+  details.dive > summary::before { content: "+ "; color: var(--strong); font-weight: 700; }
+  details.dive[open] > summary::before { content: "− "; }
+  .dive-body {
+    margin-top: 7px; padding: 9px 11px; background: var(--surface-alt);
+    border-left: 2px solid var(--border-strong); font-size: 12.5px;
+  }
+
+  .hero-wrap { margin: auto 0; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 24px 32px; align-items: center; }
+  .hero-title {
+    font-family: var(--font-head); font-weight: 700;
+    font-size: 32px; line-height: 1.12; letter-spacing: -0.015em;
+    color: var(--strong); margin: 8px 0 10px;
+  }
+  .hero-sub { font-size: 14.5px; color: var(--fg); margin-bottom: 16px; }
+  .hero-meta { font-size: 12px; color: var(--muted); border-top: 1px solid var(--border-strong); padding-top: 10px; line-height: 1.7; }
+  @media (max-width: 860px) { .hero-wrap { grid-template-columns: 1fr; } }
+
+  .warn { color: var(--warn); font-weight: 700; }
+  .muted { color: var(--muted); }
+  .eq {
+    font-size: 14px; font-weight: 700; color: var(--strong);
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 8px 12px; margin: 8px 0 10px; overflow-x: auto;
+  }
+
+  audio { width: 100%; height: 34px; margin-top: 6px; }
+
+  footer.nav-bar {
+    flex: 0 0 auto; width: 100%;
+    background: var(--surface); border-top: 1px solid var(--border-strong);
+    padding: 6px 16px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 8px 16px; font-size: 11.5px;
+  }
+  .nav-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .progress-wrap {
+    flex: 1 1 160px; max-width: 340px; height: 8px;
+    background: var(--surface-alt); border: 1px solid var(--border-strong); cursor: pointer;
+  }
+  .progress-fill { height: 100%; background: var(--strong); width: 0%; }
+</style>
+</head>
+<body class="deck-mode">
+
+<div id="top-strip">
+  <span><a href="/facety/">&larr; FACETY</a> &middot; <span class="accent">III. ZVUK JAKO GEOMETRIE PROSTORU</span> &middot; 40 MIN</span>
+  <span>
+    <a href="/ir/">IR KOMPARACE</a> &middot;
+    <a href="slides.pdf">PDF</a> &middot;
+    <a href="speaker_notes.pdf">TAHÁK</a> &middot;
+    <button class="strip-btn" id="btnMuteAll" title="Zastaví veškerý živý zvuk na slajdech">MUTE AUDIO</button>
+  </span>
+</div>
+
+<main id="deck">
+
+<!-- ================= SLIDE 01 ================= -->
+<section class="slide" data-time="00:00–02:00">
+  <div class="hero-wrap">
+    <div>
+      <div class="cat">CYKLUS PŘEDNÁŠEK FACETY &middot; DÍL III &middot; AKUSTIKA &amp; DSP</div>
+      <div class="hero-title">ZVUK JAKO GEOMETRIE PROSTORU</div>
+      <div class="hero-sub">Impulzní odezva od bytu v Soběslavské ke katedrále sv. Víta: měření, 3D BVH raytracing, vlhkost vzduchu a živá konvoluce cembala.</div>
+      <div class="hero-meta">
+        <strong>Autoři:</strong> Kryštof Pešek (kof) &amp; Techné (τέχνη)<br>
+        <strong>Datum:</strong> 24. prosince 2026 &middot; Praha &middot; CC0 1.0<br>
+        <strong>Stopáž:</strong> 40 minut &middot; 20 slajdů &middot; <strong>5 živých zvukových experimentů</strong><br>
+        <strong>Ovládání:</strong> <code>&larr;</code> <code>&rarr;</code> <code>Mezerník</code> &middot; <code>O</code> přehled všech slajdů
+      </div>
+    </div>
+    <div class="box strong">
+      <h2>Osnova 40 minut</h2>
+      <ol>
+        <li><strong>[00–04]</strong> Teze: prostor jako operátor konvoluce</li>
+        <li><strong>[04–11]</strong> Blok I: Půdorys, axiální módy &amp; ISO 3382-1 <em>(+ Exp. 01)</em></li>
+        <li><strong>[11–18]</strong> Blok II: Terénní archivy &amp; Farina ESS měření <em>(+ Exp. 02)</em></li>
+        <li><strong>[18–25]</strong> Blok III: 3D BVH raytracing &amp; ISO 9613-1 vlhkost <em>(+ Exp. 03)</em></li>
+        <li><strong>[25–33]</strong> Blok IV: Živé .mid cembalo, UPOLS FFT &amp; Carla LV2 <em>(+ Exp. 04–05)</em></li>
+        <li><strong>[33–40]</strong> Blok V: Řetězec bez balastu, limity &amp; diskuse</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SLIDE 02 ================= -->
+<section class="slide" data-time="02:00–04:00">
+  <header class="slide-head">
+    <span class="cat">Úvod &amp; Pracovní teze</span>
+    <span class="time-tag">02 / 20 &middot; [02:00–04:00]</span>
+  </header>
+  <h1 class="slide-title">Zvuk nikdy neslyšíme izolovaně: místnost je operátor a paměť</h1>
+  <div class="eq">y(t) = (x * h)(t) = &int;<sub>0</sub><sup>&infin;</sup> x(t &minus; &tau;) &middot; h(&tau;) d&tau;</div>
+  <div class="cols-2">
+    <div>
+      <p>Když brnkne trsátko na strunu cembala, signál <code>x(t)</code> neexistuje v prázdnotě. Do ucha dorazí až po průchodu lineárním časově invariantním operátorem prostoru <code>h(t)</code> — jeho <strong>impulzní odezvou (IR)</strong>.</p>
+      <ul>
+        <li><strong>Navázání na II. přednášku (<em>Fraktální facety</em>):</strong> stěna není geometrická čára z výkresu, ale fyzikální rozhraní, které mění fázi, spektrum i časovou hustotu energie.</li>
+        <li><strong>Jediná funkce <code>h(t)</code></strong> v sobě kóduje rozměry místnosti, materiál omítky či pískovce, nábytek, polohu mikrofonu i molekulární složení vzduchu.</li>
+        <li><strong>Dnešní srovnání:</strong> dva konkrétní pražské prostory v poměru objemů <strong>1 800 : 1</strong> — reálně změřený byt na Vinohradech a 3D raytracovaná katedrála na Hradě.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h2>Co si dnes na místě vyzkoušíme</h2>
+      <ul>
+        <li>Rozezníme <strong>skutečné axiální módy</strong> bytu v Soběslavské podle výkresu.</li>
+        <li>Pustíme živý <strong>Farinův exponenciální sweep</strong> a oddělíme zkreslení beden.</li>
+        <li>Zvedneme <strong>relativní vlhkost ze 40 na 60 %</strong> a poslechneme si <code>8 kHz</code> v katedrále.</li>
+        <li>Pustíme extrahované <strong>barokní cembalo (.mid)</strong> živě do bytu a do sv. Víta jedním kliknutím.</li>
+        <li>Ukážeme, jak <code>13,5 s</code> dozvuku utáhne patnáctiletý ThinkPad v Carle pod <strong>6 % CPU</strong>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SLIDE 03 ================= -->
+<section class="slide" data-time="04:00–06:30">
+  <header class="slide-head">
+    <span class="cat">Blok I &middot; Geometrie &amp; Měřítko</span>
+    <span class="time-tag">03 / 20 &middot; [04:00–06:30]</span>
+  </header>
+  <h1 class="slide-title">Dva pražské prostory: 57,3 m&sup3; vs. ~103 000 m&sup3;</h1>
+  <div class="cols-2-eq">
+    <div class="box strong">
+      <h2>Observatoř &mdash; Soběslavská 23, byt 25 (6. NP)</h2>
+      <ul>
+        <li><strong>Pramen:</strong> stavební výkresy Ing. arch. M. Peška (<code>DA-SOBESLAVSKA23-2017.pdf</code>, řezy 1-1&prime; a 7-7&prime;).</li>
+        <li><strong>Místnost <code>6.35.25</code>:</strong> <code>5,70 &times; 3,35 &times; 3,00 m</code> (<code>19,10 m&sup2;</code>, <code>57,3 m&sup3;</code>), dřevěná podlaha, omítnutá cihla, jižní okno + balkonové dveře (<code>2,00 m</code>).</li>
+        <li><strong>Spřažený objem:</strong> otevřený průchod do předsíně a kuchyňky (<code>6.32/6.33</code>, dlažba) &rarr; celkem <strong>66,6 m&sup3;</strong>.</li>
+        <li><strong>Střední volná dráha:</strong> <code>l&#772; = 4V/S &approx; 2,5 m</code> (<code>7,3 ms</code> mezi odrazy).</li>
+        <li><strong>Kritická vzdálenost:</strong> <code>r<sub>c</sub> &approx; 0,72 m</code> &middot; <strong>Schroeder:</strong> <code>f<sub>S</sub> &approx; 160&ndash;189 Hz</code>.</li>
+      </ul>
+    </div>
+    <div class="box strong">
+      <h2>Katedrála sv. Víta (Pražský hrad)</h2>
+      <ul>
+        <li><strong>Pramen:</strong> architektonické podklady (<code>SV_VIT-01.pdf</code>, <code>prurez_katedralou.jpg</code>) + kontrola CAD hmot <code>HRAD-01.3dm</code> (exteriér bez kleneb).</li>
+        <li><strong>Interiér:</strong> délka <code>124 m</code>, trojlodí + kaple <code>37,5 m</code>, příčná loď <code>60 m</code>, Parléřova lomená klenba do <code>33,0 m</code> (<code>V &approx; 103 000 m&sup3;</code>).</li>
+        <li><strong>Rozptylové prvky:</strong> 22 pískovcových pilířů, boční kaple, vitráže, dubové lavice, západní kruchta Grenzingových varhan (<code>z = 14 m</code>).</li>
+        <li><strong>Střední volná dráha:</strong> <code>l&#772; &approx; 17 m</code> (<code>49 ms</code> mezi odrazy).</li>
+        <li><strong>Kritická vzdálenost:</strong> <code>r<sub>c</sub> &approx; 6,5 m</code> &middot; <strong>Schroeder:</strong> <code>f<sub>S</sub> &approx; 17,4 Hz</code>.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="muted"><strong>Klíčový kontrast:</strong> za půl sekundy se zvuk v bytě odrazí ~69&times; od stěn a nábytku; ve sv. Vítu urazí 172 m vzduchem a potká stěnu sotva 10&times;. Proto v bytě rozhodují stěny a v katedrále i samotný vzduch.</p>
+</section>
+
+<!-- ================= SLIDE 04 (EXPERIMENT 01) ================= -->
+<section class="slide" data-time="06:30–09:00">
+  <header class="slide-head">
+    <span class="cat">Blok I &middot; Experiment 01 &mdash; Vlnová akustika pod f_S</span>
+    <span class="time-tag">04 / 20 &middot; [06:30–09:00]</span>
+  </header>
+  <h1 class="slide-title">Stojaté vlny a axiální módy Soběslavské (5,70 &times; 3,35 &times; 3,00 m)</h1>
+  <div class="cols-2">
+    <div class="lab-box">
+      <canvas id="mode-canvas" width="540" height="290"></canvas>
+      <div class="lab-controls">
+        <button id="mode-play" class="primary">Play tón</button>
+        <button class="mode-preset" data-nx="1" data-ny="0" data-nz="0">(1,0,0) 30,2 Hz</button>
+        <button class="mode-preset" data-nx="0" data-ny="1" data-nz="0">(0,1,0) 51,4 Hz</button>
+        <button class="mode-preset" data-nx="0" data-ny="0" data-nz="1">(0,0,1) 57,4 Hz</button>
+        <button class="mode-preset" data-nx="2" data-ny="0" data-nz="0">(2,0,0) 60,4 Hz</button>
+        <button class="mode-preset" data-nx="0" data-ny="0" data-nz="2">(0,0,2) 114,8 Hz</button>
+        <button class="mode-preset" data-nx="4" data-ny="0" data-nz="0">(4,0,0) 120,9 Hz</button>
+        <label>f: <input type="range" id="mode-freq" min="25" max="180" step="0.1" value="51.4"><span class="lab-readout" id="mode-readout">51.4 Hz</span></label>
+      </div>
+    </div>
+    <div>
+      <div class="eq" style="font-size:12.5px">f(n<sub>x</sub>,n<sub>y</sub>,n<sub>z</sub>) = (c / 2) &middot; &radic;((n<sub>x</sub>/L<sub>x</sub>)&sup2; + (n<sub>y</sub>/L<sub>y</sub>)&sup2; + (n<sub>z</sub>/L<sub>z</sub>)&sup2;)</div>
+      <p>Pod <strong>Schroederovým kmitočtem</strong> <code>f<sub>S</sub> = 2000 &radic;(T<sub>60</sub> / V)</code> se vlnová délka blíží rozměrům místnosti (při <code>51,4 Hz</code> je <code>&lambda; = 6,7 m</code> = dvojnásobek šířky pokoje!). Zvuk se chová jako struna natažená mezi zdmi, ne jako paprsky.</p>
+      <ul>
+        <li><strong>Tmavé pruhy = tlakové kmitny (maxima)</strong>, <strong>světlé uzlové čáry = ticho</strong>.</li>
+        <li>Posunutím mikrofonu o <code>40 cm</code> může basový mód klesnout o <code>10+ dB</code>.</li>
+        <li>V katedrále sv. Víta leží <code>f<sub>S</sub> &approx; 17,4 Hz</code> — pod prahem sluchu. Celé slyšitelné spektrum je difuzní.</li>
+      </ul>
+      <details class="dive">
+        <summary>Proč se výkres dá ověřit uchem?</summary>
+        <div class="dive-body">Dnešní přímé ESS měření v Soběslavské našlo rezonanční špičky na <strong>30,0 Hz</strong> (teorie 30,2), <strong>51,3 Hz</strong> (51,4), <strong>115,7 Hz</strong> (114,8) a <strong>120,8 Hz</strong> (120,9). Zvuk sám zrekonstruoval výkres z roku 2017 na centimetry.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SLIDE 05 ================= -->
+<section class="slide" data-time="09:00–11:00">
+  <header class="slide-head">
+    <span class="cat">Blok I &middot; Metrologie prostoru</span>
+    <span class="time-tag">05 / 20 &middot; [09:00–11:00]</span>
+  </header>
+  <h1 class="slide-title">Pět čísel ISO 3382-1: co přesně slyší lidské ucho</h1>
+  <table class="data">
+    <thead>
+      <tr><th>Parametr</th><th>Matematická definice</th><th>Co vnímá posluchač</th><th>Soběslavská</th><th>Sv. Vít (loď)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>EDT</strong> (s)</td><td>Pokles <code>0 &rarr; &minus;10 dB</code> (&times;6)</td><td>Subjektivní dojem dozvuku a „blízkosti“</td><td>0,30 s</td><td>8,25 s</td></tr>
+      <tr class="hl"><td><strong>T20 / T30</strong> (s)</td><td>Regrese <code>&minus;5 &rarr; &minus;25 / &minus;35 dB</code></td><td>Objektivní doba dozvuku (nezávisí na <code>d</code>)</td><td>0,36 s (1 kHz)</td><td>7,81 s (1 kHz)</td></tr>
+      <tr><td><strong>C80</strong> (dB)</td><td><code>10 log<sub>10</sub>(E<sub>0..80ms</sub> / E<sub>80..&infin;</sub>)</code></td><td>Hudební jasnost (<code>+</code> suché, <code>&minus;</code> slité)</td><td>+12 až +22 dB</td><td>&minus;5,2 dB</td></tr>
+      <tr><td><strong>D50</strong> (%)</td><td><code>E<sub>0..50ms</sub> / E<sub>celk</sub></code></td><td>Srozumitelnost řeči (<code>&gt;65 %</code> čitelné)</td><td>87&ndash;98 %</td><td>20,4 %</td></tr>
+      <tr><td><strong>IACC<sub>late</sub></strong></td><td>Max. korelace L/R (<code>&gt;80 ms</code>, &plusmn;1 ms)</td><td>Obklopivost (<code>0</code> = široké, <code>1</code> = mono)</td><td>0,10&ndash;0,44</td><td>0,019</td></tr>
+    </tbody>
+  </table>
+  <p>Všechny doby dozvuku počítáme <strong>Schroederovou zpětnou integrací</strong> <code>EDC(t) = &int;<sub>t</sub><sup>&infin;</sup> h&sup2;(&tau;) d&tau;</code> v sedmi oktávových pásmech (<code>125&ndash;8000 Hz</code>, IEC 61260). U reálných nahrávek je nutný <strong>Lundebyho ořez prahu šumu</strong>, jinak konstantní šum místnosti zlomí konec křivky do vodorovné čáry.</p>
+</section>
+
+<!-- ================= SLIDE 06 ================= -->
+<section class="slide" data-time="11:00–13:00">
+  <header class="slide-head">
+    <span class="cat">Blok II &middot; Empirická forenzní akustika</span>
+    <span class="time-tag">06 / 20 &middot; [11:00–13:00]</span>
+  </header>
+  <h1 class="slide-title">Slepá extrakce IR z 54 terénních nahrávek (TASCAM DR-05X)</h1>
+  <div class="cols-2">
+    <div>
+      <p>Ještě před jakýmkoli měřením sweepem jsme prohledali archiv <code>/mnt/data/recordings/field/{2025,2026}/</code> (54 stereo 24bit/48 kHz WAV nahrávek; hlavička <code>bext</code> potvrdila rekordér <strong>TASCAM DR-05X</strong>).</p>
+      <ul>
+        <li>Skript <code>extract_observator_ir.py</code> hledal izolované impulzy (cvaknutí, položení předmětu, klepnutí) s <code>SNR &ge; 26 dB</code> a klidným dozněním.</li>
+        <li>Z 62 nálezů prošlo <strong>33 interiérových impulzů</strong> filtrem linearity (<code>R&sup2; &ge; 0,91</code>, <code>&ge; 5</code> oktáv).</li>
+        <li><strong>Forenzní ověření interiéru:</strong> v 1,2s pozadí před impulzy sedí síťový brum <code>50 Hz</code> (<code>+8,5 až +10,5 dB</code>) a v doznění modální špičky <code>61,5</code>, <code>114,3</code> a <code>172,9 Hz</code> (exact <code>f<sub>0,0,3</sub> = 172,25 Hz</code>!).</li>
+      </ul>
+    </div>
+    <div class="box strong">
+      <h2>Výsledek slepé extrakce (N = 33)</h2>
+      <table class="data">
+        <thead><tr><th>Pásmo</th><th>Medián T20</th><th>250422_0182</th><th>260609_0280 (stereo)</th></tr></thead>
+        <tbody>
+          <tr><td>125 Hz</td><td>0,34 s</td><td>1,15 s</td><td>0,51 s</td></tr>
+          <tr><td>250 Hz</td><td>0,36 s</td><td>1,45 s</td><td>0,33 s</td></tr>
+          <tr><td>500 Hz</td><td>0,36 s</td><td>0,67 s</td><td>0,34 s</td></tr>
+          <tr class="hl"><td>1 kHz</td><td>0,37 s</td><td>0,81 s</td><td>0,59 s</td></tr>
+          <tr><td>2 kHz</td><td>0,41 s</td><td>0,66 s</td><td>0,55 s</td></tr>
+          <tr><td>4 kHz</td><td>0,37 s</td><td>0,49 s</td><td>0,65 s</td></tr>
+          <tr><td>8 kHz</td><td>0,32 s</td><td>0,33 s</td><td>0,49 s</td></tr>
+        </tbody>
+      </table>
+      <p class="muted" style="margin:0;font-size:11.5px">Medián: <code>C80 = +13,78 dB</code> &middot; <code>D50 = 91,4 %</code> &middot; Stereo ref <code>260609</code>: <code>IACC = 0,53</code>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SLIDE 07 (EXPERIMENT 02) ================= -->
+<section class="slide" data-time="13:00–15:30">
+  <header class="slide-head">
+    <span class="cat">Blok II &middot; Experiment 02 &mdash; Farina (2000) ESS</span>
+    <span class="time-tag">07 / 20 &middot; [13:00–15:30]</span>
+  </header>
+  <h1 class="slide-title">Proč ne tlesknutí, ale exponenciální sweep (Farina 2000)</h1>
+  <div class="cols-2">
+    <div class="lab-box">
+      <canvas id="ess-canvas" width="540" height="275"></canvas>
+      <div class="lab-controls">
+        <button id="ess-play" class="primary">Play 4s sweep (40 Hz &rarr; 12 kHz)</button>
+        <label>Zkreslení beden (HD2/HD3): <input type="range" id="ess-dist" min="0" max="100" value="35"><span class="lab-readout" id="ess-dist-val">35%</span></label>
+      </div>
+    </div>
+    <div>
+      <div class="eq" style="font-size:12px">x(t) = A &middot; sin(2&pi; f<sub>1</sub> L (e<sup>t/L</sup> &minus; 1)), &nbsp; k(&tau;) = x(T &minus; &tau;) &middot; e<sup>&minus;&tau;/L</sup></div>
+      <ul>
+        <li><strong>Energetická výhoda:</strong> tlesknutí trvá <code>2 ms</code> a na basech nemá energii. Desetisekundový sweep (<code>20 Hz &rarr; 20 kHz</code>) uloží do místnosti <strong>+35 dB víc energie</strong> bez přetížení repro.</li>
+        <li><strong>Kouzlo logaritmického času:</strong> každá <code>n</code>-tá harmonická zkreslení se při dekonvoluci objeví přesně o <code>&Delta;t<sub>n</sub> = L &middot; ln(n)</code> <strong>PŘED hlavní impulzní odezvou</strong>!</li>
+        <li>Pro náš 10s sweep (<code>sweep_ir.c</code>): <code>HD2</code> sedí v <code>t<sub>0</sub> &minus; 1,003 s</code>, <code>HD3</code> v <code>t<sub>0</sub> &minus; 1,590 s</code>. Lineární IR místnosti zůstane nedotčená.</li>
+        <li>Analytický <code>./sweep-ir selftest</code>: plochost <strong>[&minus;0,006; +0,006] dB</strong> (<code>40 Hz&ndash;16 kHz</code>).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SLIDE 08 ================= -->
+<section class="slide" data-time="15:30–17:00">
+  <header class="slide-head">
+    <span class="cat">Blok II &middot; Přímé měření 24. 12. 2026</span>
+    <span class="time-tag">08 / 20 &middot; [15:30–17:00]</span>
+  </header>
+  <h1 class="slide-title">In-situ měření Soběslavské: zvuk potvrdil výkres na desetiny Hz</h1>
+  <table class="data">
+    <thead>
+      <tr><th>Zdroj (Soběslavská 6.35.25)</th><th>SNR / R&sup2;</th><th>125</th><th>250</th><th>500</th><th>1k</th><th>2k</th><th>4k</th><th>8k Hz</th></tr>
+    </thead>
+    <tbody>
+      <tr class="hl"><td>Měřený ESS Take 1 (AXAGON 0.30 &rarr; PCM)</td><td>65,7 dB / 0,996</td><td>0,50</td><td>0,33</td><td>0,34</td><td>0,36</td><td>0,35</td><td>0,34</td><td>0,29 s</td></tr>
+      <tr><td>Měřený ESS Take 2 (opakování)</td><td>62,4 dB / 0,996</td><td>0,52</td><td>0,35</td><td>0,34</td><td>0,39</td><td>0,37</td><td>0,35</td><td>0,29 s</td></tr>
+      <tr><td>Slepý terénní medián (N=33, DR-05X, T20)</td><td>&ge;26 dB / &ge;0,91</td><td>0,34</td><td>0,36</td><td>0,36</td><td>0,37</td><td>0,41</td><td>0,37</td><td>0,32 s</td></tr>
+      <tr><td>3D BVH Raytrace (zařízená, 50 % RH)</td><td>syntetická</td><td>0,91</td><td>0,74</td><td>0,57</td><td>0,51</td><td>0,45</td><td>0,40</td><td>0,33 s</td></tr>
+    </tbody>
+  </table>
+  <div class="cols-2-eq">
+    <div class="box">
+      <h2>1. Validace slepé terénní extrakce</h2>
+      <p>Medián 33 náhodných přechodových zvuků z terénních nahrávek se s přímým laboratorním ESS sweepem shodl v šesti oktávách (<code>250&ndash;8000 Hz</code>) s odchylkou pouhých <strong>0,01&ndash;0,06 s</strong>.</p>
+    </div>
+    <div class="box">
+      <h2>2. Modální rekonstrukce výkresu</h2>
+      <p>Naměřené basové špičky: <strong>30,0 Hz</strong> (teorie <code>30,2</code>), <strong>51,3 Hz</strong> (<code>51,4</code>), <strong>115,7 Hz</strong> (<code>114,8</code>) a <strong>120,8 Hz</strong> (<code>120,9</code>). Rozměry <code>5,70 &times; 3,35 &times; 3,00 m</code> potvrzeny přímo z akustického pole.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SLIDE 09 ================= -->
+<section class="slide" data-time="17:00–18:00">
+  <header class="slide-head">
+    <span class="cat">Blok II &middot; Anatomie reálného hardwaru</span>
+    <span class="time-tag">09 / 20 &middot; [17:00–18:00]</span>
+  </header>
+  <h1 class="slide-title">Čtyři skutečné pasti, které odhalilo jediné odpoledne měření</h1>
+  <div class="cols-2-eq">
+    <div class="box">
+      <h2>1. PipeWire <code>s24</code> zarovnání</h2>
+      <p><code>pw-record --format s24</code> na PipeWire 1.6.11 zapsal chybný posun bajtů (falešných <code>&minus;9 dB</code> v tichu). <strong>Oprava:</strong> nahrávat vždy v čistém <code>--format s32</code>.</p>
+      <h2>2. Probuzení kodeku <code>CX20590</code></h2>
+      <p>Při startu ze stavu <code>SUSPENDED</code> vydal analogový ADC během prvních <code>0,3 s</code> lupnutí <code>0,0 dBFS</code>. <strong>Oprava:</strong> <code>1,0 s</code> zahřátí před sweepem + <code>--skip-head 0.6</code>.</p>
+    </div>
+    <div class="box">
+      <h2>3. Clip vstupního předzesilovače (Take 3)</h2>
+      <p>Zesílení <code>AXAGON 1.00</code> při <code>+12 dB</code> boostu narazilo na <code>+0,02 dBFS</code> (<code>HD3 = &minus;14,2 dB</code>). Farina harmonickou oddělil, ale čisté měření vyžaduje <code>Internal Mic Boost = 0 dB</code>.</p>
+      <h2>4. Přímý zvuk vs. difuzní pole</h2>
+      <p>Stolní mikrofon u beden dal <code>C80 = +22,4 dB</code> (<code>98 %</code> přímá složka, <code>d &lt; r<sub>c</sub> = 0,72 m</code>). Pro konvoluční IR je lepší jeden mono reproduktor a mikrofon <code>2&ndash;3 m</code> mimo osu.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SLIDE 10 (EXPERIMENT 03) ================= -->
+<section class="slide" data-time="18:00–21:30">
+  <header class="slide-head">
+    <span class="cat">Blok III &middot; Experiment 03 &mdash; 3D BVH Raytracing &amp; ISO 9613-1</span>
+    <span class="time-tag">10 / 20 &middot; [18:00–21:30]</span>
+  </header>
+  <h1 class="slide-title">Když prostor změřit nejde: BVH raytracer &amp; vlhkost vzduchu (21 &deg;C)</h1>
+  <div class="cols-2">
+    <div class="lab-box">
+      <canvas id="air-canvas" width="540" height="275"></canvas>
+      <div class="lab-controls">
+        <label>Vlhkost RH (21,0 &deg;C): <input type="range" id="air-rh" min="20" max="80" step="1" value="50"><span class="lab-readout" id="air-rh-val">50% RH</span></label>
+        <button id="air-play-40">Poslech 8 kHz (40% RH)</button>
+        <button id="air-play-60">Poslech 8 kHz (60% RH)</button>
+        <span class="lab-readout" id="air-stat">&mdash;</span>
+      </div>
+    </div>
+    <div>
+      <p>U katedrály sv. Víta neexistuje veřejný in-situ sweep a CAD podklady Hradu (<code>HRAD-01.3dm</code>) obsahují jen vnější hmoty. Postavili jsme proto 8vláknový C99 <strong>BVH raytracer</strong> (<code>raytrace_ir.c</code>: 550 trojúhelníků, 120&ndash;160 tis. paprsků, Lambertův rozptyl, ORTF přijímač).</p>
+      <ul>
+        <li><strong>ISO 9613-1 molekulární relaxace O<sub>2</sub>/N<sub>2</sub> při 21 &deg;C:</strong> vlhčí vzduch tlumí výšky <em>méně</em> než suchý!</li>
+        <li>Při <code>40 &rarr; 60 % RH</code> klesá útlum na <code>8 kHz</code> z <code>0,1247</code> na <code>0,0855 dB/m</code> (<strong>&minus;31,4 %</strong>).</li>
+        <li><strong>Důsledek měřítka:</strong> v Soběslavské posune <code>8 kHz</code> jen o <code>+0,02 s</code>; ve sv. Vítu (dráha <code>500&ndash;1400 m</code>) prodlouží dozvuk o <strong>+38 %</strong> (<code>1,21 &rarr; 1,67 s</code>)!</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SLIDE 11 ================= -->
+<section class="slide" data-time="21:30–23:30">
+  <header class="slide-head">
+    <span class="cat">Blok III &middot; Digitální zpracování signálu</span>
+    <span class="time-tag">11 / 20 &middot; [21:30–23:30]</span>
+  </header>
+  <h1 class="slide-title">Dvě učebnicové DSP pasti odhalené srovnáním RAW ETC vs. WAV</h1>
+  <div class="cols-2-eq">
+    <div class="box">
+      <h2 class="warn">Past 1: Přeslech filtru (12 dB/okt)</h2>
+      <p>První verze auralizátoru používala 2řádový RBJ biquad (<code>12 dB/okt</code> v <code>filtfilt</code>). Na <code>8 kHz</code> propouštěl <code>2 kHz</code> jen o <code>&minus;24 dB</code> níž.</p>
+      <p>Když <code>8 kHz</code> ve sv. Vítu doznělo za <code>1,2 s</code> (<code>&minus;60 dB</code>), pomalé středy (<code>7,8 s</code>) ho zcela přezářily &rarr; WAV hlásil nesmyslných <code>5,58 s</code>.</p>
+      <p><strong>Oprava:</strong> 16řádový Butterworth (<code>96 dB/okt</code>, dva průchody 4-biquadové kaskády).</p>
+    </div>
+    <div class="box">
+      <h2 class="warn">Past 2: Růžová místo bílé IR</h2>
+      <p>Normalizace každé z 7 oktáv na stejnou energii dala <code>125 Hz</code> (šířka <code>88 Hz</code>) stejnou energii jako <code>8 kHz</code> (šířka <code>5 657 Hz</code>) &rarr; sklon <code>&minus;3 dB/okt</code>, zahuhlaný zvuk.</p>
+      <p><strong>Oprava:</strong> modulovat <em>jednotkový bílý šum</em> obálkou před filtrováním a zachovat přirozený poměr šířky pásma <code>&Delta;f<sub>b</sub>/(f<sub>s</sub>/2)</code> + 129-tap lineárně-fázový koherentní FIR pro přímý paprsek.</p>
+    </div>
+  </div>
+  <p class="muted"><strong>Výsledek po opravě:</strong> shoda surového energetického histogramu paprsků (<code>RAW ETC</code>) a hotového 24bit WAVu v pásmu <code>125&ndash;2000 Hz</code> na <strong>&plusmn;0,04&ndash;0,15 s</strong>.</p>
+</section>
+
+<!-- ================= SLIDE 12 ================= -->
+<section class="slide" data-time="23:30–25:00">
+  <header class="slide-head">
+    <span class="cat">Blok III &middot; Validace modelu proti realitě</span>
+    <span class="time-tag">12 / 20 &middot; [23:30–25:00]</span>
+  </header>
+  <h1 class="slide-title">Kompletní srovnání: ESS měření, terénní archiv a 3D raytracing</h1>
+  <div class="box" style="padding:6px">
+    <img src="assets/ir_study_comparison.png" alt="Srovnání dozvuku Observatoře a Sv. Víta" style="display:block;width:100%;height:auto">
+  </div>
+  <p class="muted">Vlevo logaritmická osa <code>0,2&ndash;16 s</code>: měřený ESS sweep (hvězdičky) a slepý medián 33 terénních nahrávek (kosočtverce) leží přímo na sobě; raytracer Soběslavské sedí nad <code>2 kHz</code> na setiny sekundy a v <code>125&ndash;1000 Hz</code> ukazuje rezervu porézní absorpce skutečného bytu.</p>
+</section>
+
+<!-- ================= SLIDE 13 (EXPERIMENT 04 — HLAVNÍ POSLECH) ================= -->
+<section class="slide" data-time="25:00–29:30">
+  <header class="slide-head">
+    <span class="cat">Blok IV &middot; Experiment 04 &mdash; Živá konvoluce .mid cembala</span>
+    <span class="time-tag">13 / 20 &middot; [25:00–29:30]</span>
+  </header>
+  <h1 class="slide-title">Barokní cembalo (22_sarabande.mid): z bytu přímo do sv. Víta</h1>
+  <div class="lab-box">
+    <div class="lab-controls" style="margin-top:0;margin-bottom:8px">
+      <button id="conv-play" class="primary">Play Sarabande (.mid)</button>
+      <button id="conv-stop">Stop</button>
+      <button id="conv-chord">Akord Gm</button>
+      <button id="conv-imp">Impulz (klapnutí)</button>
+      <span class="lab-readout" id="conv-status">Načítám /mid/midi/22_sarabande.mid&hellip;</span>
+    </div>
+    <div class="lab-controls" id="conv-spaces" style="margin-top:0;margin-bottom:8px"></div>
+    <canvas id="conv-canvas" width="900" height="175"></canvas>
+    <div class="lab-controls">
+      <span id="conv-metrics">Aktivní prostor: <strong>Sv. Vít &mdash; Hlavní loď 50 % RH</strong></span>
+      <span class="muted">Bezztrátové 16bit/48 kHz FLAC IR z <code>/ir/web_ir/</code> &middot; 55ms bezlupací přechod bez přerušení taktu</span>
+    </div>
+  </div>
+  <p class="muted" style="margin-top:8px">Tip pro sál: během hraní <em>Sarabande</em> přepínejte z <strong>Observatoř ESS</strong> do <strong>Sv. Vít 8 m</strong> a <strong>Sv. Vít 40/60 % RH</strong>; pak zastavte a klikněte na <strong>Akord Gm</strong> a nechte 10 sekund doznít v tichu.</p>
+</section>
+
+<!-- ================= SLIDE 14 ================= -->
+<section class="slide" data-time="29:30–31:00">
+  <header class="slide-head">
+    <span class="cat">Blok IV &middot; Psychoakustika &amp; Artikulace</span>
+    <span class="time-tag">14 / 20 &middot; [29:30–31:00]</span>
+  </header>
+  <h1 class="slide-title">Co dělá prostor s hudební artikulací a barokním kontrapunktem</h1>
+  <div class="cols-3">
+    <div class="box">
+      <h2>Byt (<code>C80 = +12 až +22 dB</code>)</h2>
+      <p>Dozvuk <code>0,36 s</code>. Každý rychlý trylek cembala i mechanické klapnutí trsátka zůstávají ostře oddělené. Prostor barví, ale neslévá harmonii.</p>
+    </div>
+    <div class="box">
+      <h2>Blízký chór 8 m (<code>C80 = +8,1 dB</code>)</h2>
+      <p>Stále <code>9 s</code> katedrálního dozvuku, ale <code>D50 = 85 %</code>. Posun mikrofonu ze <code>48 m</code> na <code>8 m</code> udělá pro srozumitelnost víc než jakýkoli ekvalizér (+13,3 dB jasnosti).</p>
+    </div>
+    <div class="box">
+      <h2>Hlavní loď 48 m (<code>C80 = &minus;5,2 dB</code>)</h2>
+      <p>Půlsekundový akord se vrství přes předchozích osm sekund harmonie. Rychlé ozdoby se mění v proměnlivou zvukovou mlhu — katedrála diktuje tempo i volbu nástroje.</p>
+    </div>
+  </div>
+  <blockquote>Prostor není postprodukční efekt přidaný nakonec. Je to druhá polovina hudebního nástroje, která určuje hustotu not, tempo i harmonický rytmus.</blockquote>
+</section>
+
+<!-- ================= SLIDE 15 (EXPERIMENT 05) ================= -->
+<section class="slide" data-time="31:00–33:30">
+  <header class="slide-head">
+    <span class="cat">Blok IV &middot; Experiment 05 &mdash; UPOLS FFT, LV2 Carla &amp; C99 A/B</span>
+    <span class="time-tag">15 / 20 &middot; [31:00–33:30]</span>
+  </header>
+  <h1 class="slide-title">13,5 s katedrály v reálném čase za 5,74 % CPU: UPOLS &amp; LV2 plugin</h1>
+  <div class="cols-2">
+    <div>
+      <ul>
+        <li><strong>Problém přímé konvoluce:</strong> <code>13,5 s &times; 48 000 = 648 000</code> vzorků &rarr; <code>31,1 miliardy</code> operací za sekundu na kanál.</li>
+        <li><strong>UPOLS (Uniform Partitioned Overlap-Save):</strong> IR rozdělena na <strong>317 bloků po 2048 vzorcích</strong> (<code>N<sub>FFT</sub> = 4096</code>, <code>fftw3f</code>), 32B zarovnané oddělené SoA smyčky L/R.</li>
+        <li><strong>Náš LV2 plugin <code>sv_vit_ir.lv2</code> pro Carlu / Ardour:</strong>
+          <ul>
+            <li>Soběstačný balíček <code>2,6 MB</code> (všech 11 FLAC IR předpočítáno v <code>instantiate()</code>, <code>0</code> alokací v <code>run()</code>).</li>
+            <li>Benchmark na ThinkPadu T520 (2011): <strong>5,74 % CPU</strong> pro plných 13,5 s sv. Víta, <code>0</code> NaN, <code>0,0 ms</code> Dry latence.</li>
+          </ul>
+        </li>
+      </ul>
+      <pre><code>carla-single lv2 https://krystof.pesek.com/lv2/sv-vit-ir</code></pre>
+    </div>
+    <div class="lab-box">
+      <h2 style="margin-top:0">Synchronní A/B poslech C99 Karplus-Strong (midplay)</h2>
+      <p class="muted" style="font-size:11.5px">Přepnutí prostoru přenese přehrávání přesně na stejnou sekundu taktu:</p>
+      <div class="lab-controls" id="ab-btns" style="margin-top:4px"></div>
+      <audio id="ab-audio" controls preload="metadata" src="/ir/demo/sarabande_sv_vit_nave_21C_50RH.opus"></audio>
+      <div class="muted" id="ab-label" style="margin-top:5px;font-size:11.5px">Stopa: Sv. Vít &mdash; hlavní loď (50 % RH)</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SLIDE 16 ================= -->
+<section class="slide" data-time="33:30–35:00">
+  <header class="slide-head">
+    <span class="cat">Blok V &middot; Architektura bez balastu</span>
+    <span class="time-tag">16 / 20 &middot; [33:30–35:00]</span>
+  </header>
+  <h1 class="slide-title">Celý otevřený C99/Unix řetězec od opusu po živou katedrálu</h1>
+  <pre><code>nahrávka (.opus)
+  &boxur;&HorizontalLine;► mid-rekonstruktor (4-band VQT + NMF) ──► .mid (A4 = 411,5 Hz)
+        &boxvr;&HorizontalLine;► midplay.c (C99 Karplus-Strong)  ──► dry audio
+        &boxur;&HorizontalLine;► play_harpsichord.scd (SC)       ──► live synth
+
+výkres PDF + 3D .obj ──► raytrace-ir (C99 BVH, ISO 9613-1) ──► 10× 24bit IR
+AXAGON → PCM / DR-05X ──► sweep-ir (C99 Farina ESS FFT)    ──► měřená IR (66 dB SNR)
+
+          ┌──► sv_vit_ir.lv2        (Carla / Ardour 9.8, 5,74 % CPU)
+  IR ─────┼──► partconv_sv_vit.scd  (SuperCollider PartConv, 0 Quarků)
+          └──► kryštof.pešek.com/ir/ (WebAudio ConvolverNode, 12× FLAC)</code></pre>
+  <p>Žádné proprietární pluginy, žádné cloudové API, žádná černá skříňka. Každý článek má automatický verifikační test (<code>selftest</code>, <code>RAW ETC vs. WAV</code>, <code>liblilv test_lv2</code>, <code>carla-discovery-native</code>).</p>
+</section>
+
+<!-- ================= SLIDE 17 ================= -->
+<section class="slide" data-time="35:00–36:30">
+  <header class="slide-head">
+    <span class="cat">Blok V &middot; Akustická pokora</span>
+    <span class="time-tag">17 / 20 &middot; [35:00–36:30]</span>
+  </header>
+  <h1 class="slide-title">Čtyři meze, které je nutné přiznat nahlas</h1>
+  <div class="cols-2-eq">
+    <div class="box">
+      <h2>1. Difrakce a vlnová fáze pod <code>f<sub>S</sub></code></h2>
+      <p>Geometrický raytracing vidí energii paprsků, ne fázi stojatých vln ani ohyb zvuku kolem pilířů. Pod <code>189 Hz</code> v bytě je fyzikální realita nutně modální.</p>
+      <h2>2. Směrovost zdroje</h2>
+      <p>Stolní dvoupásmové monitory vyzařují výšky směrově kuželem, ne všesměrově jako měřicí dodekaedr. Pomáhá jeden mono repro natočený šikmo ke stropu.</p>
+    </div>
+    <div class="box">
+      <h2>3. Agregace detailu v 3D meshi</h2>
+      <p>550 trojúhelníků zachycuje hlavní klenby, transept, 22 pilířů, kaple, vitráže a kruchtu; drobnou sochařskou výzdobu aproximuje koeficient rozptylu.</p>
+      <h2>4. Model &ne; in-situ záznam sv. Víta</h2>
+      <p>Nikdy nevydávat fyzikální simulaci za nahrávku z katedrály. Poctivý model s doloženou kalibrací na reálném bytě má větší hodnotu než neprůhledný preset „Cathedral Hall“.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SLIDE 18 ================= -->
+<section class="slide" data-time="36:30–37:30">
+  <header class="slide-head">
+    <span class="cat">Blok V &middot; Provozní pravidla</span>
+    <span class="time-tag">18 / 20 &middot; [36:30–37:30]</span>
+  </header>
+  <h1 class="slide-title">Pět pravidel akustické praxe</h1>
+  <ol>
+    <li><strong>Kalibruj simulátor vždy na malém známém prostoru</strong>, který můžeš skutečně změřit metrem i mikrofonem.</li>
+    <li><strong>Nevěř prvnímu grafu z WAVu:</strong> srovnávej surovou energii modelu proti výstupu po filtraci — odhalíš přeslechy filtrů i chyby spektra.</li>
+    <li><strong>Měř jedním mono zdrojem mimo osu (<code>d &gt; 2 r<sub>c</sub></code>)</strong> a kontroluj clip i kodek ještě před ostrým průchodem.</li>
+    <li><strong>Když nemůžeš měřit sweepem, hledej impulzy v archivu:</strong> 33 náhodných cvaknutí z DR-05X určilo reálný dozvuk bytu na <code>0,01&ndash;0,06 s</code>.</li>
+    <li><strong>Navrhuj DSP pro reálný hardware:</strong> zarovnaná paměť a správná velikost bloku srazila CPU z <code>22,9 %</code> na <code>5,74 %</code> bez změny výsledného zvuku.</li>
+  </ol>
+</section>
+
+<!-- ================= SLIDE 19 ================= -->
+<section class="slide" data-time="37:30–38:30">
+  <header class="slide-head">
+    <span class="cat">Závěr &middot; Odkazy &amp; Reprodukce</span>
+    <span class="time-tag">19 / 20 &middot; [37:30–38:30]</span>
+  </header>
+  <h1 class="slide-title">Vše ke stažení, poslechu i zkompilování</h1>
+  <div class="cols-2-eq">
+    <div class="box strong">
+      <h2>Živé weby (self-hosted boxC)</h2>
+      <ul>
+        <li><a href="/ir/">kryštof.pešek.com/ir/</a> — interaktivní IR &amp; cembalo komparátor (12 prostorů)</li>
+        <li><a href="/mid/">kryštof.pešek.com/mid/</a> — polyfonní audio &rarr; MIDI extrakce a přehrávač</li>
+        <li><a href="/facety/">kryštof.pešek.com/facety/</a> — celý cyklus přednášek (HTML, PDF, taháky)</li>
+      </ul>
+    </div>
+    <div class="box strong">
+      <h2>Zdroje &amp; pluginy (CC0 1.0)</h2>
+      <ul>
+        <li><a href="https://git.pešek.com/kof/sv-vit-ir">git.pešek.com/kof/sv-vit-ir</a> — C99 raytracer, sweep-ir, LV2, SC, 3D <code>.obj</code>, studie</li>
+        <li><a href="https://git.pešek.com/kof/mid-rekonstruktor">git.pešek.com/kof/mid-rekonstruktor</a> — VQT/NMF + <code>midplay.c</code></li>
+        <li>Carla / Ardour: <code>~/.lv2/sv_vit_ir.lv2/</code> (<code>make test-lv2</code>)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SLIDE 20 ================= -->
+<section class="slide" data-time="38:30–40:00">
+  <header class="slide-head">
+    <span class="cat">Závěr &middot; Diskuse</span>
+    <span class="time-tag">20 / 20 &middot; [38:30–40:00]</span>
+  </header>
+  <h1 class="slide-title">Tři otázky do sálu</h1>
+  <ol style="font-size:15px;line-height:1.65;margin-top:12px">
+    <li style="margin-bottom:14px">Kde při poslechu cembala v katedrále končí hudební nástroj a kde začíná architektura?</li>
+    <li style="margin-bottom:14px">Kdy je přiznaný fyzikální model s vyčíslenými mezerami poctivější než nezdokumentovaná „autentická“ nahrávka?</li>
+    <li style="margin-bottom:14px">Pokud změna vlhkosti vzduchu o 20 % prodlouží výšky v katedrále o +38 %, nakolik je „stejná skladba“ pokaždé jinou fyzikální událostí?</li>
+  </ol>
+  <div style="margin-top:auto;padding-top:14px;border-top:1px solid var(--border);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:var(--muted);font-size:12px">
+    <span>Děkuji za pozornost.</span>
+    <span>--τέχνη &amp; kof &middot; Praha, 24. 12. 2026 &middot; CC0 1.0</span>
+  </div>
+</section>
+
+</main>
+
+<footer class="nav-bar">
+  <div class="nav-group">
+    <button id="btnPrev">&larr; Zpět</button>
+    <button id="btnNext" class="primary">Další &rarr;</button>
+    <button id="btnOverview">Přehled (O)</button>
+    <span id="slideCounter">01 / 20</span>
+  </div>
+  <div class="progress-wrap" id="progWrap" title="Kliknutím přeskočíte na slajd">
+    <div class="progress-fill" id="progFill"></div>
+  </div>
+  <div class="nav-group">
+    <span id="slideTimeSlot" class="muted">00:00–02:00</span>
+    <button id="btnTimer" title="Spustit / pozastavit 40min časomíru">⏱ 00:00 / 40:00</button>
+    <button id="btnTimerReset" title="Vynulovat časomíru">↺</button>
+  </div>
+</footer>
+
+<script>
+(() => {
+  /* ---------------- Deck Navigation & 40-Min Speaker Timer ---------------- */
+  const slides = Array.from(document.querySelectorAll('section.slide'));
+  let cur = 0, overview = false;
+  const counterEl = document.getElementById('slideCounter');
+  const slotEl = document.getElementById('slideTimeSlot');
+  const progFill = document.getElementById('progFill');
+
+  function showSlide(idx, updateHash = true) {
+    stopAllLiveAudio();
+    cur = Math.max(0, Math.min(slides.length - 1, idx));
+    slides.forEach((s, i) => s.classList.toggle('active', i === cur));
+    counterEl.textContent = `${String(cur + 1).padStart(2, '0')} / ${slides.length}`;
+    slotEl.textContent = slides[cur].dataset.time || '';
+    progFill.style.width = `${((cur + 1) / slides.length) * 100}%`;
+    if (updateHash) history.replaceState(null, '', '#' + (cur + 1));
+  }
+
+  function toggleOverview() {
+    overview = !overview;
+    document.body.classList.toggle('overview-mode', overview);
+    document.body.classList.toggle('deck-mode', !overview);
+    document.getElementById('btnOverview').classList.toggle('active', overview);
+  }
+
+  document.getElementById('btnPrev').onclick = () => showSlide(cur - 1);
+  document.getElementById('btnNext').onclick = () => showSlide(cur + 1);
+  document.getElementById('btnOverview').onclick = toggleOverview;
+  document.getElementById('progWrap').onclick = (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    showSlide(Math.floor(((e.clientX - r.left) / r.width) * slides.length));
+  };
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); showSlide(cur + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); showSlide(cur - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); showSlide(0); }
+    else if (e.key === 'End') { e.preventDefault(); showSlide(slides.length - 1); }
+    else if (e.key.toLowerCase() === 'o') { e.preventDefault(); toggleOverview(); }
+  });
+
+  // 40-minute live speaker stopwatch
+  let tRunning = false, tElapsed = 0, tLast = 0;
+  const btnTimer = document.getElementById('btnTimer');
+  setInterval(() => {
+    if (!tRunning) return;
+    const now = performance.now();
+    tElapsed += (now - tLast) / 1000; tLast = now;
+    const m = Math.floor(tElapsed / 60), s = Math.floor(tElapsed % 60);
+    btnTimer.textContent = `⏱ ${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')} / 40:00`;
+  }, 250);
+  btnTimer.onclick = () => {
+    tRunning = !tRunning;
+    if (tRunning) tLast = performance.now();
+    btnTimer.classList.toggle('active', tRunning);
+  };
+  document.getElementById('btnTimerReset').onclick = () => {
+    tRunning = false; tElapsed = 0;
+    btnTimer.classList.remove('active');
+    btnTimer.textContent = '⏱ 00:00 / 40:00';
+  };
+
+  /* ---------------- Shared WebAudio Context & Global Mute ---------------- */
+  let ac = null;
+  function getAC() {
+    if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 48000 });
+    if (ac.state === 'suspended') ac.resume();
+    return ac;
+  }
+
+  let modeOsc = null, modeGain = null;
+  let essOsc = null;
+  let convPlaying = false, convTimer = null;
+
+  function stopModeTone() {
+    if (modeOsc && ac) {
+      try { modeGain.gain.setTargetAtTime(0.0001, ac.currentTime, 0.015); modeOsc.stop(ac.currentTime + 0.06); } catch (_) {}
+    }
+    modeOsc = null; modeGain = null;
+    const b = document.getElementById('mode-play');
+    if (b) { b.textContent = 'Play tón'; b.classList.remove('active'); }
+  }
+  function stopConvMidi() {
+    convPlaying = false;
+    clearInterval(convTimer);
+    const b = document.getElementById('conv-play');
+    if (b) b.textContent = 'Play Sarabande (.mid)';
+  }
+  function stopAllLiveAudio() {
+    stopModeTone();
+    if (essOsc) { try { essOsc.stop(); } catch (_) {} essOsc = null; }
+    stopConvMidi();
+    const ab = document.getElementById('ab-audio');
+    if (ab && !ab.paused) ab.pause();
+  }
+  document.getElementById('btnMuteAll').onclick = stopAllLiveAudio;
+
+  /* ================= EXPERIMENT 01: Axial Room Modes (Slide 04) ================= */
+  const modeCv = document.getElementById('mode-canvas');
+  const modeFreq = document.getElementById('mode-freq');
+  const modeRead = document.getElementById('mode-readout');
+  let curMode = { nx: 0, ny: 1, nz: 0, f: 51.4 };
+
+  function drawModeField() {
+    if (!modeCv) return;
+    const ctx = modeCv.getContext('2d');
+    const W = modeCv.width, H = modeCv.height;
+    const pad = 28, rw = W - pad * 2, rh = H - pad * 2 - 14;
+    const Lx = 5.70, Ly = 3.35, Lz = 3.00, c = 344.47;
+
+    ctx.fillStyle = '#f5f5f5'; ctx.fillRect(0, 0, W, H);
+    // Find closest room mode to slider f if manually tuned
+    const f = parseFloat(modeFreq.value);
+    modeRead.textContent = `${f.toFixed(1)} Hz`;
+
+    const img = ctx.createImageData(rw, rh);
+    const d = img.data;
+    const nx = curMode.nx, ny = curMode.ny;
+    for (let py = 0; py < rh; py++) {
+      const y = (py / rh) * Ly;
+      const cy = Math.cos(Math.PI * ny * y / Ly);
+      for (let px = 0; px < rw; px++) {
+        const x = (px / rw) * Lx;
+        const p = Math.abs(Math.cos(Math.PI * nx * x / Lx) * cy);
+        const shade = Math.round(244 - p * 205);
+        const off = (py * rw + px) * 4;
+        d[off] = shade; d[off+1] = shade; d[off+2] = shade; d[off+3] = 255;
+      }
+    }
+    ctx.putImageData(img, pad, pad);
+    ctx.strokeStyle = '#000000'; ctx.lineWidth = 1.5;
+    ctx.strokeRect(pad, pad, rw, rh);
+
+    // Draw window on south wall & doorway on north wall (Sobeslavska 6.35.25)
+    ctx.strokeStyle = '#ffcc00'; ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(pad + (1.85 / Lx) * rw, pad + rh);
+    ctx.lineTo(pad + (3.85 / Lx) * rw, pad + rh);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(pad + (3.15 / Lx) * rw, pad);
+    ctx.lineTo(pad + (3.95 / Lx) * rw, pad);
+    ctx.stroke();
+
+    ctx.fillStyle = '#000000'; ctx.font = '11px monospace';
+    ctx.fillText(`Půdorys 6.35.25 (5,70 × 3,35 m) · mód (${curMode.nx},${curMode.ny},${curMode.nz}) · λ=${(c/f).toFixed(2)} m`, pad, 18);
+    ctx.fillStyle = '#525252';
+    ctx.fillText('Tmavá = tlakové maximum (kmitna) · Bílá = uzel (ticho) · Žlutá = okno/průchod', pad, H - 8);
+  }
+
+  document.querySelectorAll('.mode-preset').forEach(btn => {
+    btn.onclick = () => {
+      const nx = +btn.dataset.nx, ny = +btn.dataset.ny, nz = +btn.dataset.nz;
+      const f = (344.47 / 2) * Math.hypot(nx / 5.70, ny / 3.35, nz / 3.00);
+      curMode = { nx, ny, nz, f };
+      modeFreq.value = f.toFixed(1);
+      if (modeOsc && ac) modeOsc.frequency.setTargetAtTime(f, ac.currentTime, 0.02);
+      drawModeField();
+    };
+  });
+  modeFreq.oninput = () => {
+    const f = parseFloat(modeFreq.value);
+    // Pick nearest axial mode for visualization
+    let best = { nx: 1, ny: 0, nz: 0, err: 1e9 };
+    for (let nx = 0; nx <= 4; nx++) for (let ny = 0; ny <= 3; ny++) for (let nz = 0; nz <= 2; nz++) {
+      if (nx + ny + nz === 0) continue;
+      const fm = (344.47 / 2) * Math.hypot(nx / 5.70, ny / 3.35, nz / 3.00);
+      if (Math.abs(fm - f) < best.err) best = { nx, ny, nz, err: Math.abs(fm - f) };
+    }
+    curMode = best;
+    if (modeOsc && ac) modeOsc.frequency.setTargetAtTime(f, ac.currentTime, 0.02);
+    drawModeField();
+  };
+  document.getElementById('mode-play').onclick = () => {
+    if (modeOsc) { stopModeTone(); return; }
+    const ctx = getAC();
+    modeOsc = ctx.createOscillator();
+    modeGain = ctx.createGain();
+    modeOsc.type = 'sine';
+    modeOsc.frequency.value = parseFloat(modeFreq.value);
+    modeGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+    modeGain.gain.linearRampToValueAtTime(0.18, ctx.currentTime + 0.04);
+    modeOsc.connect(modeGain); modeGain.connect(ctx.destination);
+    modeOsc.start();
+    const b = document.getElementById('mode-play');
+    b.textContent = 'Stop tón'; b.classList.add('active');
+  };
+  drawModeField();
+
+  /* ================= EXPERIMENT 02: Farina ESS & Harmonic Separation (Slide 07) ================= */
+  const essCv = document.getElementById('ess-canvas');
+  const essDist = document.getElementById('ess-dist');
+  const essDistVal = document.getElementById('ess-dist-val');
+
+  function drawESS(playFrac = -1) {
+    if (!essCv) return;
+    const ctx = essCv.getContext('2d');
+    const W = essCv.width, H = essCv.height;
+    const dist = parseInt(essDist.value, 10) / 100;
+    essDistVal.textContent = `${Math.round(dist * 100)}%`;
+
+    ctx.fillStyle = '#f5f5f5'; ctx.fillRect(0, 0, W, H);
+    const topH = 115, padL = 36, padR = 14, rw = W - padL - padR;
+
+    // Top panel: Log frequency trajectory (20 Hz -> 20 kHz)
+    ctx.strokeStyle = '#181818'; ctx.strokeRect(padL, 20, rw, topH - 28);
+    ctx.fillStyle = '#000'; ctx.font = '10.5px monospace';
+    ctx.fillText('1. Exponenciální sweep f(t) = f1·exp(t/L)', padL, 14);
+    ctx.strokeStyle = '#000'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(padL, topH - 12); ctx.lineTo(padL + rw, 24);
+    ctx.stroke();
+    if (playFrac >= 0 && playFrac <= 1) {
+      const px = padL + playFrac * rw;
+      ctx.strokeStyle = '#8a1f11'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(px, 20); ctx.lineTo(px, topH - 8); ctx.stroke();
+    }
+
+    // Bottom panel: Deconvolved linear IR vs HD2 & HD3 at negative lag!
+    const y0 = topH + 22, bh = H - y0 - 24;
+    ctx.strokeStyle = '#181818'; ctx.lineWidth = 1;
+    ctx.strokeRect(padL, y0, rw, bh);
+    ctx.fillStyle = '#000';
+    ctx.fillText('2. Dekonvoluce: HD3 (-1,59 s) a HD2 (-1,00 s) oddělené PŘED čistou IR (t = 0)', padL, y0 - 6);
+
+    const tMin = -2.0, tMax = 1.6;
+    const tToX = t => padL + ((t - tMin) / (tMax - tMin)) * rw;
+    const baseY = y0 + bh - 6;
+
+    // Draw linear IR at t = 0..1.5 s
+    ctx.strokeStyle = '#000000'; ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    for (let i = 0; i <= 180; i++) {
+      const t = (i / 180) * 1.5;
+      const env = Math.exp(-t * 6.5) * (i === 0 ? 1.0 : (0.45 + 0.55 * Math.abs(Math.sin(i * 1.9))));
+      const x = tToX(t), y = baseY - env * (bh - 16);
+      if (i === 0) ctx.moveTo(x, baseY);
+      ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.fillStyle = '#000'; ctx.fillText('Čistá IR (t=0)', tToX(0.03), y0 + 14);
+
+    // Draw HD2 (-1.003 s) and HD3 (-1.590 s)
+    if (dist > 0.01) {
+      const peaks = [
+        { t: -1.003, h: dist * 0.52, lbl: 'HD2 (-1,00 s)' },
+        { t: -1.590, h: dist * 0.34, lbl: 'HD3 (-1,59 s)' }
+      ];
+      ctx.strokeStyle = '#8a1f11'; ctx.fillStyle = '#8a1f11'; ctx.lineWidth = 1.6;
+      peaks.forEach(pk => {
+        const x = tToX(pk.t);
+        ctx.beginPath(); ctx.moveTo(x, baseY); ctx.lineTo(x, baseY - pk.h * (bh - 16)); ctx.stroke();
+        ctx.fillText(pk.lbl, x - 26, baseY - pk.h * (bh - 16) - 4);
+      });
+    }
+    ctx.fillStyle = '#525252';
+    [-2, -1.5, -1, -0.5, 0, 0.5, 1, 1.5].forEach(t => {
+      ctx.fillText(t + 's', tToX(t) - 8, H - 7);
+    });
+  }
+  essDist.oninput = () => drawESS(-1);
+  document.getElementById('ess-play').onclick = () => {
+    const ctx = getAC();
+    if (essOsc) { try { essOsc.stop(); } catch (_) {} essOsc = null; }
+    const dur = 4.0, now = ctx.currentTime + 0.02;
+    const osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(40, now);
+    osc.frequency.exponentialRampToValueAtTime(12000, now + dur);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(0.16, now + 0.08);
+    g.gain.setValueAtTime(0.16, now + dur - 0.08);
+    g.gain.linearRampToValueAtTime(0.0001, now + dur);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(now); osc.stop(now + dur + 0.02);
+    essOsc = osc;
+    const t0 = performance.now();
+    const anim = () => {
+      const f = (performance.now() - t0) / (dur * 1000);
+      if (f <= 1.0 && essOsc === osc) { drawESS(f); requestAnimationFrame(anim); }
+      else { drawESS(-1); }
+    };
+    requestAnimationFrame(anim);
+  };
+  drawESS(-1);
+
+  /* ================= EXPERIMENT 03: ISO 9613-1 Humidity Simulator (Slide 10) ================= */
+  const airCv = document.getElementById('air-canvas');
+  const airRh = document.getElementById('air-rh');
+  const airRhVal = document.getElementById('air-rh-val');
+  const airStat = document.getElementById('air-stat');
+
+  function iso9613DbM(f, tempC, rhPct) {
+    const T = tempC + 273.15, T0 = 293.15, T01 = 273.16;
+    const psat = Math.pow(10, -6.8346 * Math.pow(T01 / T, 1.261) + 4.6151);
+    const h = rhPct * psat;
+    const frO = 24.0 + 4.04e4 * h * (0.02 + h) / (0.391 + h);
+    const frN = Math.pow(T / T0, -0.5) * (9.0 + 280.0 * h * Math.exp(-4.170 * (Math.pow(T / T0, -1/3) - 1.0)));
+    const tr = T / T0, f2 = f * f;
+    return 8.686 * f2 * (1.84e-11 * Math.sqrt(tr) + Math.pow(tr, -2.5) * (
+      0.01275 * Math.exp(-2239.1 / T) / (frO + f2 / frO) +
+      0.1068  * Math.exp(-3352.0 / T) / (frN + f2 / frN)
+    ));
+  }
+
+  function vitRt8k(rh) {
+    // Combine cathedral wall absorption rate (1 / T_wall_8k ~ 1/5.2 s^-1) + exact ISO 9613-1 air rate (c * alpha_db / 60)
+    const a8 = iso9613DbM(8000, 21.0, rh);
+    const c = 344.47;
+    const rateWall = 1.0 / 5.4;
+    const rateAir = (c * a8) / 60.0;
+    return 1.0 / (rateWall + rateAir);
+  }
+
+  function drawAir() {
+    if (!airCv) return;
+    const rh = parseFloat(airRh.value);
+    airRhVal.textContent = `${rh}% RH`;
+    const bands = [125, 250, 500, 1000, 2000, 4000, 8000];
+    const labels = ['125','250','500','1k','2k','4k','8k'];
+    const c = 344.47;
+    // Calibrated wall-only RT60 of St. Vitus & Sobeslavska (matches our raytrace-ir 50% RH exact output)
+    const wallVit = [11.0, 10.6, 9.2, 8.0, 6.8, 5.8, 5.4];
+    const wallSob = [0.91, 0.74, 0.58, 0.51, 0.46, 0.42, 0.38];
+
+    const rtVit = bands.map((f, i) => 1.0 / (1.0 / wallVit[i] + c * iso9613DbM(f, 21.0, rh) / 60.0));
+    const rtSob = bands.map((f, i) => 1.0 / (1.0 / wallSob[i] + c * iso9613DbM(f, 21.0, rh) / 60.0));
+    airStat.textContent = `8 kHz Sv. Vít: ${rtVit[6].toFixed(2)} s (α=${iso9613DbM(8000,21,rh).toFixed(4)} dB/m)`;
+
+    const ctx = airCv.getContext('2d');
+    const W = airCv.width, H = airCv.height;
+    const pL = 42, pR = 14, pT = 22, pB = 26, rw = W - pL - pR, rhPx = H - pT - pB;
+    ctx.fillStyle = '#f5f5f5'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#dcdcdc';
+    [0.3, 0.5, 1, 2, 5, 10].forEach(v => {
+      const y = pT + rhPx * (1 - (Math.log10(v) - Math.log10(0.2)) / (Math.log10(14) - Math.log10(0.2)));
+      ctx.beginPath(); ctx.moveTo(pL, y); ctx.lineTo(pL + rw, y); ctx.stroke();
+      ctx.fillStyle = '#525252'; ctx.font = '10px monospace'; ctx.fillText(v + 's', 8, y + 3);
+    });
+    ctx.strokeStyle = '#181818'; ctx.strokeRect(pL, pT, rw, rhPx);
+
+    const xAt = i => pL + (i / (bands.length - 1)) * rw;
+    const yAt = v => pT + rhPx * (1 - (Math.log10(Math.max(0.2, v)) - Math.log10(0.2)) / (Math.log10(14) - Math.log10(0.2)));
+
+    // Ghost 40% & 60% curves for St. Vitus
+    [40, 60].forEach(r => {
+      ctx.setLineDash([3, 3]); ctx.strokeStyle = '#888'; ctx.lineWidth = 1;
+      ctx.beginPath();
+      bands.forEach((f, i) => {
+        const v = 1.0 / (1.0 / wallVit[i] + c * iso9613DbM(f, 21.0, r) / 60.0);
+        if (i === 0) ctx.moveTo(xAt(i), yAt(v)); else ctx.lineTo(xAt(i), yAt(v));
+      });
+      ctx.stroke();
+    });
+    ctx.setLineDash([]);
+
+    // Active St. Vitus & Sobeslavska curves
+    [[rtVit, '#000000', 2.4], [rtSob, '#555555', 1.8]].forEach(([arr, col, lw]) => {
+      ctx.strokeStyle = col; ctx.lineWidth = lw;
+      ctx.beginPath();
+      arr.forEach((v, i) => { if (i === 0) ctx.moveTo(xAt(i), yAt(v)); else ctx.lineTo(xAt(i), yAt(v)); });
+      ctx.stroke();
+      ctx.fillStyle = col;
+      arr.forEach((v, i) => { ctx.fillRect(xAt(i) - 3, yAt(v) - 3, 6, 6); });
+    });
+
+    ctx.fillStyle = '#181818'; ctx.font = '10.5px monospace';
+    labels.forEach((lb, i) => ctx.fillText(lb, xAt(i) - 8, H - 8));
+    ctx.fillText(`ISO 9613-1 při 21 °C, ${rh}% RH — Sv. Vít (horní) vs. Soběslavská (dolní)`, pL, 14);
+  }
+  airRh.oninput = drawAir;
+
+  function playAir8kBurst(rh) {
+    const ctx = getAC();
+    const rt = vitRt8k(rh);
+    const dur = Math.min(3.0, rt * 0.9);
+    const len = Math.floor(dur * ctx.sampleRate);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    const tau = rt / 6.9078; // -60 dB = e^-6.908
+    for (let i = 0; i < len; i++) {
+      d[i] = (Math.random() * 2 - 1) * Math.exp(-(i / ctx.sampleRate) / tau) * 0.45;
+    }
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 6500; bp.Q.value = 1.4;
+    src.connect(bp); bp.connect(ctx.destination);
+    src.start();
+    airRh.value = rh; drawAir();
+  }
+  document.getElementById('air-play-40').onclick = () => playAir8kBurst(40);
+  document.getElementById('air-play-60').onclick = () => playAir8kBurst(60);
+  drawAir();
+
+  /* ================= EXPERIMENT 04: Live ConvolverNode + .mid Sarabande (Slide 13) ================= */
+  const CONV_SPACES = [
+    { id: 'dry',      label: 'Suché (Dry)',          url: null,                                         info: 'Anechoic · C80=∞ · T30=0,00 s' },
+    { id: 'ess',      label: 'Observatoř ESS (24.12.)', url: '/ir/web_ir/sobeslavska_measured_48k.flac', info: 'Měřený ESS (SNR 65,7 dB) · T30(1k)=0,36 s · T30(8k)=0,29 s' },
+    { id: 'obs_rt',   label: 'Observatoř RT 50%',    url: '/ir/web_ir/sobeslavska_rt_21C_50RH_48k.flac', info: '3D BVH Raytrace · C80=+12,6 dB · T30(1k)=0,51 s' },
+    { id: 'obs_emp',  label: 'Observatoř holá',      url: '/ir/web_ir/sobeslavska_empty_rt_21C_50RH_48k.flac', info: 'Holá stavba · C80=+4,7 dB · T30(1k)=1,27 s' },
+    { id: 'vit_8m',   label: 'Sv. Vít 8 m',          url: '/ir/web_ir/sv_vit_rt_close_21C_50RH_48k.flac', info: 'Blízký chór 8 m · C80=+8,1 dB · D50=85 % · T30(1k)=7,66 s' },
+    { id: 'vit_40',   label: 'Sv. Vít 40% RH',       url: '/ir/web_ir/sv_vit_rt_nave_21C_40RH_48k.flac', info: 'Hlavní loď 48 m, 40% RH · C80=-5,3 dB · T30(8k)=1,21 s' },
+    { id: 'vit_50',   label: 'Sv. Vít 50% RH',       url: '/ir/web_ir/sv_vit_rt_nave_21C_50RH_48k.flac', info: 'Hlavní loď 48 m, 50% RH · C80=-5,2 dB · T30(8k)=1,45 s' },
+    { id: 'vit_60',   label: 'Sv. Vít 60% RH',       url: '/ir/web_ir/sv_vit_rt_nave_21C_60RH_48k.flac', info: 'Hlavní loď 48 m, 60% RH · C80=-5,2 dB · T30(8k)=1,67 s' }
+  ];
+
+  let convBus = null, convDry = null, convWet = null, convSlots = [], convSlotIdx = 0;
+  const convCache = new Map();
+  let convSpaceId = 'vit_50', midNotes = [], midStartCtx = 0, midIdx = 0;
+
+  function ensureConvGraph() {
+    const ctx = getAC();
+    if (convBus) return;
+    convBus = ctx.createGain(); convDry = ctx.createGain(); convWet = ctx.createGain();
+    const lim = ctx.createDynamicsCompressor();
+    lim.threshold.value = -2; lim.ratio.value = 12; lim.attack.value = 0.002;
+    convBus.connect(convDry); convDry.connect(lim); convWet.connect(lim); lim.connect(ctx.destination);
+    for (let i = 0; i < 2; i++) {
+      const c = ctx.createConvolver(); c.normalize = false;
+      const g = ctx.createGain(); g.gain.value = 0;
+      convBus.connect(c); c.connect(g); g.connect(convWet);
+      convSlots.push({ c, g });
+    }
+  }
+
+  async function loadConvIR(url) {
+    if (convCache.has(url)) return convCache.get(url);
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const arr = await res.arrayBuffer();
+    const dec = ac || new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 1, 48000);
+    const buf = await dec.decodeAudioData(arr);
+    const ch0 = buf.getChannelData(0), ch1 = buf.numberOfChannels > 1 ? buf.getChannelData(1) : ch0;
+    let e = 0;
+    for (let i = 0; i < ch0.length; i++) e += 0.5 * (ch0[i]*ch0[i] + ch1[i]*ch1[i]);
+    const norm = 1.0 / Math.max(1.0, Math.sqrt(e));
+    // Schroeder binned at 25 ms
+    const step = Math.floor(0.025 * buf.sampleRate), nb = Math.ceil(ch0.length / step);
+    const be = new Float64Array(nb);
+    for (let i = 0; i < ch0.length; i++) be[Math.floor(i / step)] += 0.5 * (ch0[i]*ch0[i] + ch1[i]*ch1[i]);
+    const edc = new Float32Array(nb); let acc = 0;
+    for (let b = nb - 1; b >= 0; b--) { acc += be[b]; edc[b] = acc; }
+    const e0 = Math.max(edc[0], 1e-24);
+    for (let b = 0; b < nb; b++) edc[b] = Math.max(-65, 10 * Math.log10((edc[b] + 1e-24) / e0));
+    const item = { buf, norm, edc, dt: step / buf.sampleRate };
+    convCache.set(url, item);
+    return item;
+  }
+
+  function drawConvCanvas(item, sp) {
+    const cv = document.getElementById('conv-canvas'); if (!cv) return;
+    const ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
+    const pL = 42, pR = 14, pT = 20, pB = 22, rw = W - pL - pR, rh = H - pT - pB;
+    ctx.fillStyle = '#f5f5f5'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#dcdcdc';
+    for (let db = 0; db >= -60; db -= 15) {
+      const y = pT + (-db / 60) * rh;
+      ctx.beginPath(); ctx.moveTo(pL, y); ctx.lineTo(pL + rw, y); ctx.stroke();
+      ctx.fillStyle = '#525252'; ctx.font = '10px monospace'; ctx.fillText(db + 'dB', 6, y + 3);
+    }
+    for (let s = 0; s <= 12; s += 2) {
+      const x = pL + (s / 12) * rw;
+      ctx.beginPath(); ctx.moveTo(x, pT); ctx.lineTo(x, pT + rh); ctx.stroke();
+      ctx.fillStyle = '#525252'; ctx.fillText(s + 's', x - 6, H - 6);
+    }
+    ctx.strokeStyle = '#181818'; ctx.strokeRect(pL, pT, rw, rh);
+    ctx.fillStyle = '#000'; ctx.fillText(`Schroederův pokles aktivní IR: ${sp.label}`, pL, 14);
+    if (!item) return;
+    ctx.strokeStyle = '#000'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let b = 0; b < item.edc.length; b++) {
+      const t = b * item.dt; if (t > 12) break;
+      const x = pL + (t / 12) * rw, y = pT + (Math.min(60, Math.max(0, -item.edc[b])) / 60) * rh;
+      if (b === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+
+  async function selectConvSpace(id, armAudio = true) {
+    const sp = CONV_SPACES.find(s => s.id === id); if (!sp) return;
+    convSpaceId = id;
+    document.querySelectorAll('#conv-spaces button').forEach(b => b.classList.toggle('active', b.dataset.id === id));
+    document.getElementById('conv-metrics').innerHTML = `Aktivní prostor: <strong>${sp.label}</strong> &middot; ${sp.info}`;
+    if (!sp.url) {
+      if (convBus) {
+        const now = ac.currentTime;
+        convSlots.forEach(s => s.g.gain.setTargetAtTime(0, now, 0.02));
+        convDry.gain.setTargetAtTime(1, now, 0.015);
+        convWet.gain.setTargetAtTime(0, now, 0.015);
+      }
+      drawConvCanvas(null, sp);
+      return;
+    }
+    try {
+      const item = await loadConvIR(sp.url);
+      if (armAudio || convBus) {
+        ensureConvGraph();
+        const now = ac.currentTime, nxt = 1 - convSlotIdx;
+        convSlots[nxt].c.buffer = item.buf;
+        convSlots[convSlotIdx].g.gain.cancelScheduledValues(now);
+        convSlots[convSlotIdx].g.gain.setValueAtTime(convSlots[convSlotIdx].g.gain.value, now);
+        convSlots[convSlotIdx].g.gain.linearRampToValueAtTime(0, now + 0.055);
+        convSlots[nxt].g.gain.cancelScheduledValues(now);
+        convSlots[nxt].g.gain.setValueAtTime(0, now);
+        convSlots[nxt].g.gain.linearRampToValueAtTime(item.norm * 1.18, now + 0.055);
+        convSlotIdx = nxt;
+        convDry.gain.setTargetAtTime(0.0, now, 0.015);
+        convWet.gain.setTargetAtTime(1.0, now, 0.015);
+      }
+      drawConvCanvas(item, sp);
+    } catch (err) {
+      document.getElementById('conv-status').textContent = 'Chyba FLAC IR: ' + err.message;
+    }
+  }
+
+  function triggerHarpsi(when, dur, pitch, vel) {
+    const f = 411.5 * Math.pow(2, (pitch - 69) / 12);
+    const amp = 0.09 + 0.07 * (vel / 127);
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, when);
+    g.gain.linearRampToValueAtTime(amp, when + 0.0025);
+    g.gain.exponentialRampToValueAtTime(amp * 0.34, when + Math.min(dur, 1.3));
+    g.gain.exponentialRampToValueAtTime(0.0001, when + dur + 0.08);
+    const flt = ac.createBiquadFilter(); flt.type = 'lowpass';
+    flt.frequency.setValueAtTime(Math.min(8200, f * 10), when);
+    flt.frequency.exponentialRampToValueAtTime(Math.max(420, f * 2.1), when + Math.min(dur, 1.4));
+    const pan = ac.createStereoPanner(); pan.pan.value = Math.max(-0.4, Math.min(0.4, (pitch - 60) / 36));
+    const o1 = ac.createOscillator(), o2 = ac.createOscillator(), o4 = ac.createOscillator(), g4 = ac.createGain();
+    o1.type = 'sawtooth'; o1.frequency.value = f;
+    o2.type = 'sawtooth'; o2.frequency.value = f * 1.0014;
+    o4.type = 'triangle'; o4.frequency.value = f * 2; g4.gain.value = 0.32;
+    o1.connect(flt); o2.connect(flt); o4.connect(g4); g4.connect(flt);
+    flt.connect(g); g.connect(pan); pan.connect(convBus);
+    o1.start(when); o2.start(when + 0.003); o4.start(when + 0.005);
+    const end = when + dur + 0.1;
+    o1.stop(end); o2.stop(end); o4.stop(end);
+  }
+
+  function parseSMF(buf) {
+    const u8 = new Uint8Array(buf); let pos = 0;
+    const r8 = () => u8[pos++], r16 = () => (r8() << 8) | r8();
+    const r32 = () => ((r8() << 24) >>> 0) + (r8() << 16) + (r8() << 8) + r8();
+    const rStr = n => { let s = ''; for (let i = 0; i < n; i++) s += String.fromCharCode(r8()); return s; };
+    const rVLQ = () => { let v = 0, b = 128; while (b & 128) { b = r8(); v = (v << 7) | (b & 127); } return v; };
+    if (rStr(4) !== 'MThd') return [];
+    const hl = r32(); r16(); const nt = r16(), ppqn = r16() || 480; pos = 8 + hl;
+    const tempos = [], raws = []; let ord = 0;
+    for (let t = 0; t < nt && pos + 8 <= u8.length; t++) {
+      const id = rStr(4), len = r32(), end = Math.min(pos + len, u8.length);
+      if (id !== 'MTrk') { pos = end; continue; }
+      let tick = 0, run = 0;
+      while (pos < end) {
+        tick += rVLQ(); let b = r8(), st;
+        if (b & 128) { st = b; if (st < 0xF0) run = st; } else { pos--; st = run; }
+        if (st === 0xFF) { const mt = r8(), ml = rVLQ(); if (mt === 0x51 && ml === 3) tempos.push([tick, (u8[pos]<<16)|(u8[pos+1]<<8)|u8[pos+2]]); pos += ml; }
+        else if (st === 0xF0 || st === 0xF7) pos += rVLQ();
+        else { const cmd = st & 0xF0, ch = st & 0x0F; if (cmd === 0xC0 || cmd === 0xD0) pos++; else { const d1 = r8(), d2 = r8(); if (cmd === 0x90 || cmd === 0x80) raws.push([tick, (cmd === 0x90 && d2 > 0) ? 1 : 0, ch, d1 & 127, d2 & 127, ord++]); } }
+      }
+      pos = end;
+    }
+    tempos.sort((a,b) => a[0]-b[0]); raws.sort((a,b) => a[0]-b[0] || a[1]-b[1] || a[5]-b[5]);
+    const act = new Map(), out = []; let tempo = 500000, lt = 0, sec = 0, ti = 0;
+    for (const [tick, on, ch, p, v] of raws) {
+      while (ti < tempos.length && tempos[ti][0] <= tick) { sec += (tempos[ti][0]-lt)*tempo/1e6/ppqn; lt = tempos[ti][0]; tempo = tempos[ti][1]; ti++; }
+      sec += (tick-lt)*tempo/1e6/ppqn; lt = tick; const k = (ch<<8)|p;
+      if (on) { if (act.has(k)) { const pr = act.get(k); out.push({on:pr[0], off:Math.max(sec,pr[0]+0.03), pitch:p, vel:pr[1]}); } act.set(k,[sec,v]); }
+      else if (act.has(k)) { const pr = act.get(k); out.push({on:pr[0], off:Math.max(sec,pr[0]+0.03), pitch:p, vel:pr[1]}); act.delete(k); }
+    }
+    return out.sort((a,b) => a.on - b.on);
+  }
+
+  const csWrap = document.getElementById('conv-spaces');
+  CONV_SPACES.forEach(sp => {
+    const b = document.createElement('button');
+    b.dataset.id = sp.id; b.textContent = sp.label;
+    b.onclick = () => selectConvSpace(sp.id, true);
+    csWrap.appendChild(b);
+  });
+
+  fetch('/mid/midi/22_sarabande.mid').then(r => r.arrayBuffer()).then(buf => {
+    midNotes = parseSMF(buf);
+    document.getElementById('conv-status').textContent = `22_sarabande.mid načteno (${midNotes.length} not, A4=411,5 Hz)`;
+  }).catch(() => {
+    document.getElementById('conv-status').textContent = 'Připraveno (Akord Gm & Impulz funkční i offline)';
+  });
+
+  document.getElementById('conv-play').onclick = async () => {
+    if (convPlaying) { stopConvMidi(); return; }
+    if (!midNotes.length) return;
+    ensureConvGraph();
+    if (!convSlots[convSlotIdx].c.buffer && convSpaceId !== 'dry') await selectConvSpace(convSpaceId, true);
+    convPlaying = true; midIdx = 0; midStartCtx = ac.currentTime + 0.04;
+    document.getElementById('conv-play').textContent = 'Stop Sarabande';
+    convTimer = setInterval(() => {
+      if (!convPlaying) return;
+      const t = ac.currentTime - midStartCtx;
+      while (midIdx < midNotes.length && midNotes[midIdx].on <= t + 0.25) {
+        const n = midNotes[midIdx++];
+        triggerHarpsi(Math.max(ac.currentTime, midStartCtx + n.on), n.off - n.on, n.pitch, n.vel);
+      }
+      if (midIdx >= midNotes.length) stopConvMidi();
+    }, 40);
+  };
+  document.getElementById('conv-stop').onclick = stopConvMidi;
+  document.getElementById('conv-chord').onclick = async () => {
+    ensureConvGraph();
+    if (!convSlots[convSlotIdx].c.buffer && convSpaceId !== 'dry') await selectConvSpace(convSpaceId, true);
+    const t0 = ac.currentTime + 0.02;
+    [43, 50, 55, 58, 62, 67].forEach((p, i) => triggerHarpsi(t0 + i * 0.045, 1.5, p, 96));
+  };
+  document.getElementById('conv-imp').onclick = async () => {
+    ensureConvGraph();
+    if (!convSlots[convSlotIdx].c.buffer && convSpaceId !== 'dry') await selectConvSpace(convSpaceId, true);
+    const b = ac.createBuffer(1, Math.floor(0.006 * ac.sampleRate), ac.sampleRate);
+    const d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (i < 4 ? 1 : (Math.random()*2-1)) * Math.exp(-(i/ac.sampleRate)/0.00055) * 0.9;
+    const s = ac.createBufferSource(); s.buffer = b; s.connect(convBus); s.start();
+  };
+  selectConvSpace('vit_50', false);
+
+  /* ================= EXPERIMENT 05: Synced C99 midplay A/B (Slide 15) ================= */
+  const AB_ITEMS = [
+    ['Suché (Dry)',          '/ir/demo/sarabande_dry.opus'],
+    ['Observatoř ESS',       '/ir/demo/sarabande_sobeslavska_measured.opus'],
+    ['Observatoř RT 50%',    '/ir/demo/sarabande_sobeslavska_rt_21C_50RH.opus'],
+    ['Sv. Vít 8 m',          '/ir/demo/sarabande_sv_vit_close_21C_50RH.opus'],
+    ['Sv. Vít 40% RH',       '/ir/demo/sarabande_sv_vit_nave_21C_40RH.opus'],
+    ['Sv. Vít 50% RH',       '/ir/demo/sarabande_sv_vit_nave_21C_50RH.opus'],
+    ['Sv. Vít 60% RH',       '/ir/demo/sarabande_sv_vit_nave_21C_60RH.opus']
+  ];
+  const abBtns = document.getElementById('ab-btns');
+  const abAudio = document.getElementById('ab-audio');
+  const abLabel = document.getElementById('ab-label');
+  AB_ITEMS.forEach(([lbl, src]) => {
+    const b = document.createElement('button');
+    b.textContent = lbl;
+    if (src.includes('50RH') && src.includes('nave')) b.classList.add('active');
+    b.onclick = () => {
+      const wasPlaying = !abAudio.paused, t = abAudio.currentTime;
+      abBtns.querySelectorAll('button').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      abAudio.src = src;
+      abAudio.addEventListener('loadedmetadata', () => {
+        abAudio.currentTime = Math.min(t, Math.max(0, abAudio.duration - 0.2));
+        if (wasPlaying) abAudio.play();
+      }, { once: true });
+      abLabel.textContent = 'Stopa: ' + lbl;
+    };
+    abBtns.appendChild(b);
+  });
+
+  const hNum = parseInt((location.hash || '').replace('#', ''), 10);
+  showSlide(Number.isFinite(hNum) ? hNum - 1 : 0, false);
+})();
+</script>
+</body>
+</html>

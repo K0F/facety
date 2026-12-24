@@ -1,0 +1,45 @@
+\documentclass[a4paper,10pt]{article}
+\usepackage[a4paper,margin=16mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{fontspec}
+\usepackage[czech]{babel}
+\usepackage{parskip}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\setmainfont{IBM Plex Serif}
+\setsansfont{UniversLTStd}[
+  Path=/home/kof/.fonts/,
+  Extension=.otf,
+  UprightFont=*,
+  BoldFont=UniversLTStd-Bold,
+  ItalicFont=UniversLTStd-Obl
+]
+\newfontfamily\plexsans{IBM Plex Sans}
+\setmonofont{IBM Plex Mono}
+
+\sloppy\emergencystretch=4em
+\begin{document}
+{\sffamily\bfseries\Large III. ZVUK JAKO GEOMETRIE PROSTORU}\\[2pt]
+{\sffamily\small Impulzní odezva od bytu ke katedrále $\cdot$ Tahák (Speaker Notes) $\cdot$ 40 minut $\cdot$ 20 slajdů HTML / 18 PDF $\cdot$ 24. 12. 2026}
+\vspace{4pt}\hrule\vspace{7pt}
+
+\section*{{\sffamily\bfseries Časový scénář po blocích (40:00)}}
+\begin{itemize}[leftmargin=1.4em,itemsep=3.5pt]
+  \item \textbf{[00:00–04:00] Slajdy 01–02 (Úvod \& Teze):} Zvuk nikdy neslyšíme bez prostoru: $y(t)=(x*h)(t)$. Impulzní odezva $h(t)$ je otisk geometrie, materiálu a vzduchu. Porovnáme skok $1\,800\times$ v objemu.
+  \item \textbf{[04:00–11:00] Slajdy 03–05 (Blok I – Půdorys, Módy, ISO 3382-1):} Soběslavská \texttt{6.35.25} ($5{,}70\times 3{,}35\times 3{,}00$~m, $57{,}3$~m$^3$, výkres M. Peška) vs. sv. Vít ($124\times 60\times 33$~m, $\sim 103\,000$~m$^3$). \textbf{Experiment 01 (slajd 04):} pustit živě módy $30{,}2 / 51{,}4 / 57{,}4 / 114{,}8 / 120{,}9$~Hz a ukázat uzly v půdorysu; Schroeder $f_S\approx 160\text{–}189$~Hz vs. $17{,}4$~Hz. Pět metrik: \texttt{EDT}, \texttt{T20/T30}, \texttt{C80}, \texttt{D50}, \texttt{IACC}.
+  \item \textbf{[11:00–18:00] Slajdy 06–09 (Blok II – Měření: Terénní archivy \& Farina ESS):} Slepá extrakce 33 impulzů z 54 nahrávek \texttt{TASCAM DR-05X} (medián $0{,}34\text{–}0{,}41$~s). \textbf{Experiment 02 (slajd 07):} pustit živý 4s ESS sweep a zapnout zkreslení \texttt{HD2/HD3} — odsun před $t_0$. In-situ měření 24.~12. (\texttt{SNR 65,7 dB}, $R^2=0{,}996$, $T_{30}=0{,}50/0{,}33/0{,}34/0{,}36/0{,}35/0{,}34/0{,}29$~s): shoda s terénním mediánem $0{,}01\text{–}0{,}06$~s, módy $30{,}0/51{,}3/115{,}7/120{,}8$~Hz potvrzují výkres na $0{,}1\text{–}0{,}9$~Hz! Přiznat reálné bugy: \texttt{s24} v PipeWire, lupnutí \texttt{CX20590}, clip \texttt{HD3=-14,2 dB}, $r_c\approx 0{,}72$~m.
+  \item \textbf{[18:00–25:00] Slajdy 10–12 (Blok III – 3D BVH Raytracing \& Vlhkost ISO 9613-1):} \textbf{Experiment 03 (slajd 10):} \texttt{raytrace\_ir.c} ($550$ trojúhelníků, 120–160k paprsků) + pohnout sliderem vlhkosti $40\to 60\%$~RH při $21^\circ$C: ve sv. Vítu $+38\%$ na $8$~kHz ($1{,}21\to 1{,}67$~s), v bytě jen $+0{,}02$~s. Dvě DSP pasti: 12~dB/okt přeslech biquadu a růžové překreslení $\to$ 16řádový Butterworth (96~dB/okt) + 129-tap FIR. Graf validace.
+  \item \textbf{[25:00–33:00] Slajdy 13–15 (Blok IV – Živé cembalo, Artikulace \& UPOLS LV2):} \textbf{Experiment 04 (slajd 13, hlavní poslech):} pustit \texttt{22\_sarabande.mid} a živě přepínat \textit{Dry} $\to$ \textit{Observatoř ESS} $\to$ \textit{Holá} $\to$ \textit{Sv. Vít 8~m} $\to$ \textit{Loď 40/60\% RH}, pak \texttt{Impulz} a \texttt{Akord Gm} (nechat 10~s doznít v tichu!). Dopad $C_{80}$ ($+22$ vs. $-5{,}2$ vs. $+8{,}1$~dB) na barokní ozdoby. \textbf{Experiment 05 (slajd 15):} přímá konvoluce ($31$~mld. op/s) vs. \texttt{UPOLS} FFT (\texttt{sv\_vit\_ir.lv2}, $5{,}74\%$~CPU na T520) + synchronní C99 A/B poslech (volitelně okno Carly).
+  \item \textbf{[33:00–37:00] Slajdy 16–18 (Blok V – Řetězec, Limity, Pravidla):} Kompletní C99/Unix pipeline bez cloudu; 4 limity (difrakce, směrovost, 550 trojúhelníků, syntetika $\neq$ měření katedrály); 5 provozních pravidel.
+  \item \textbf{[37:00–40:00] Slajdy 19–20 (Odkazy \& Diskuse):} \texttt{kryštof.pešek.com/ir/}, \texttt{/mid/}, \texttt{git.pešek.com/kof/sv-vit-ir} a 3 otázky do sálu.
+\end{itemize}
+
+\section*{{\sffamily\bfseries Pohotovostní odpovědi}}
+\begin{enumerate}[leftmargin=1.4em,itemsep=2.5pt]
+  \item \textbf{Proč není sv. Vít měřený na místě?} Vyžaduje povolení Hradu, noční přístup a všesměrový dodekaedr. Model proto přiznáváme jako fyzikální syntézu kalibrovanou proti změřené Soběslavské.
+  \item \textbf{Nezkreslí interní mikrofon T520 dobu dozvuku $T_{30}$?} Ovlivní barvu (okraje pásma), nikoli časový sklon poklesu v oktávách — proto sedí s \texttt{TASCAM DR-05X} na $0{,}01\text{–}0{,}06$~s.
+  \item \textbf{Latence $42{,}7$~ms v LV2 pluginu?} Dry má $0{,}0$~ms; $42{,}7$~ms platí jen pro nástup dozvuku, což v katedrále odpovídá přirozenému zpoždění prvního odrazu od klenby a sráží CPU na $5{,}74\%$.
+\end{enumerate}
+
+\vspace{6pt}\hfill{\plexsans\small --τέχνη \& kof}
+\end{document}

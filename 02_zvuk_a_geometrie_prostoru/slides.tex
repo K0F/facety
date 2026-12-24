@@ -1,0 +1,413 @@
+\documentclass[aspectratio=169,8pt]{beamer}
+
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setmainlanguage{czech}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\setsansfont{UniversLTStd}[
+  Path=/home/kof/.fonts/,
+  Extension=.otf,
+  UprightFont=*,
+  BoldFont=UniversLTStd-Bold,
+  ItalicFont=UniversLTStd-Obl,
+  Ligatures=TeX
+]
+\setmainfont{UniversLTStd}[
+  Path=/home/kof/.fonts/,
+  Extension=.otf,
+  UprightFont=*,
+  BoldFont=UniversLTStd-Bold,
+  ItalicFont=UniversLTStd-Obl,
+  Ligatures=TeX
+]
+\setmonofont{IBM Plex Mono}
+
+\usepackage{newunicodechar}
+\newfontfamily\plexfallbackfont{IBM Plex Sans}
+\newunicodechar{α}{{\plexfallbackfont α}}
+\newunicodechar{Δ}{{\plexfallbackfont Δ}}
+\newunicodechar{τ}{{\plexfallbackfont τ}}
+\newunicodechar{έ}{{\plexfallbackfont έ}}
+\newunicodechar{χ}{{\plexfallbackfont χ}}
+\newunicodechar{ν}{{\plexfallbackfont ν}}
+\newunicodechar{η}{{\plexfallbackfont η}}
+\newunicodechar{ή}{{\plexfallbackfont ή}}
+\newunicodechar{→}{{\plexfallbackfont →}}
+\newunicodechar{↔}{{\plexfallbackfont ↔}}
+
+\AtBeginDocument{%
+  \fontsize{6.5pt}{8.2pt}\selectfont
+  \renewcommand{\tiny}{\fontsize{5}{6.2}\selectfont}%
+  \renewcommand{\scriptsize}{\fontsize{5.5}{6.8}\selectfont}%
+  \renewcommand{\footnotesize}{\fontsize{6}{7.4}\selectfont}%
+  \renewcommand{\small}{\fontsize{6.5}{8.0}\selectfont}%
+  \renewcommand{\normalsize}{\fontsize{6.5}{8.2}\selectfont}%
+  \renewcommand{\large}{\fontsize{7.5}{9.2}\selectfont}%
+  \renewcommand{\Large}{\fontsize{9}{11}\selectfont}%
+  \renewcommand{\LARGE}{\fontsize{11}{13}\selectfont}%
+}
+\setbeamerfont{normal text}{size=\fontsize{6.5pt}{8.2pt}}
+\setbeamerfont{frametitle}{size=\fontsize{8pt}{9.8pt},series=\bfseries}
+\setbeamerfont{title}{size=\fontsize{12pt}{14pt},series=\bfseries}
+\setbeamerfont{subtitle}{size=\fontsize{7.5pt}{9pt}}
+\setbeamerfont{author}{size=\fontsize{6.5pt}{8pt}}
+\setbeamerfont{date}{size=\fontsize{6.5pt}{8pt}}
+\setbeamerfont{block title}{size=\fontsize{6.5pt}{8pt},series=\bfseries}
+\setbeamerfont{block body}{size=\fontsize{6.5pt}{8pt}}
+\setbeamerfont{itemize/enumerate body}{size=\fontsize{6.5pt}{8.2pt}}
+
+% Světlé podání 90% světlá šedá (#e6e6e6), tmavé písmo (#181818/#000000)
+\definecolor{paper}{HTML}{E6E6E6}
+\definecolor{surface}{HTML}{EFEFEF}
+\definecolor{ink}{HTML}{181818}
+\definecolor{strong}{HTML}{000000}
+\definecolor{muted}{HTML}{525252}
+\definecolor{border}{HTML}{B4B4B4}
+\definecolor{codebg}{HTML}{DCDCDC}
+\definecolor{warn}{HTML}{8A1F11}
+
+\setbeamercolor{background canvas}{bg=paper}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{title}{fg=strong}
+\setbeamercolor{subtitle}{fg=ink}
+\setbeamercolor{frametitle}{fg=strong,bg=paper}
+\setbeamercolor{structure}{fg=strong}
+\setbeamercolor{block title}{fg=strong,bg=codebg}
+\setbeamercolor{block body}{fg=ink,bg=surface}
+\setbeamertemplate{blocks}[rounded=false,shadow=false]
+\setbeamercolor{item}{fg=muted}
+\setbeamercolor{footline}{fg=muted,bg=paper}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{frametitle}{%
+  \vspace{0.5ex}%
+  \insertframetitle\par
+  \vspace{0.3ex}{\color{strong}\hrule height 0.5pt}\vspace{0.2ex}
+}
+\setbeamertemplate{footline}{%
+  \leavevmode\hbox{%
+    \begin{beamercolorbox}[wd=.78\paperwidth,ht=2.3ex,dp=1ex,leftskip=2ex]{footline}%
+      III. ZVUK JAKO GEOMETRIE PROSTORU $\cdot$ FACETY $\cdot$ kryštof.pešek.com/ir/
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.22\paperwidth,ht=2.3ex,dp=1ex,rightskip=2ex]{footline}%
+      \hfill\insertframenumber{} / \inserttotalframenumber
+    \end{beamercolorbox}%
+  }%
+}
+
+\title{III. ZVUK JAKO GEOMETRIE PROSTORU}
+\subtitle{Impulzní odezva od bytu v Soběslavské ke katedrále sv. Víta (40 minut s živými ukázkami)}
+\author{Kryštof Pešek (kof) \& Techné}
+\date{Praha $\cdot$ 24. prosince 2026 $\cdot$ CC0 1.0}
+
+\begin{document}
+
+% 1
+\begin{frame}
+  \titlepage
+  \vspace{-4pt}
+  \begin{block}{Živé zvukové experimenty v HTML verzi slajdů}
+    1) Stojaté vlny a módy Soběslavské $\cdot$
+    2) Farinův exponenciální sweep a separace HD2/HD3 $\cdot$
+    3) 3D BVH raytracing a vlhkost ISO 9613-1 $\cdot$
+    4) Živý WebAudio ConvolverNode s .mid cembalem $\cdot$
+    5) Particionovaná FFT (UPOLS / LV2 Carla) a synchronní C99 A/B poslech.
+  \end{block}
+\end{frame}
+
+% 2
+\begin{frame}{Pracovní teze: prostor jako lineární operátor}
+  \begin{block}{Hlavní rovnice přednášky}
+    $$y(t) = (x * h)(t) = \int_0^{\infty} x(t - \tau)\, h(\tau)\, d\tau$$
+    Zvuk nikdy neslyšíme izolovaně. Každá místnost je filtr a paměť: její impulzní odezva $h(t)$ kóduje tvar stěn, absorpci hmoty i molekulární složení vzduchu.
+  \end{block}
+  \vspace{4pt}
+  \begin{itemize}
+    \item Navázání na II. přednášku (\textit{Fraktální facety}): rozhraní není pasivní čára — akustická hranice stěny mění fázi, spektrum i časovou strukturu signálu.
+    \item Porovnáme dva pražské prostory s poměrem objemů \textbf{1\,800 : 1} — reálně změřený byt na Vinohradech a 3D raytracovanou gotickou katedrálu na Hradě.
+    \item Celý řetězec běží offline v čistém C99 (bez balastu, reprodukovatelně, až po živý LV2 plugin v Carle).
+  \end{itemize}
+\end{frame}
+
+% 3
+\begin{frame}{Blok I: Dva pražské prostory a jejich měřítko}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Observatoř — Soběslavská 23, byt 25 (6. NP)}
+        \begin{itemize}
+          \item Výkresy Ing. arch. M. Peška (\texttt{DA-SOBESLAVSKA23-2017}).
+          \item Místnost \texttt{6.35.25}: $5{,}70 \times 3{,}35 \times 3{,}00$~m ($V = 57{,}3$~m$^3$), spřažená předsíň + kuchyňka ($V_{\text{celk}} = 66{,}6$~m$^3$).
+          \item Střední volná dráha paprsku $\bar{l} = 4V/S \approx 2{,}5$~m ($7{,}3$~ms).
+          \item Kritická vzdálenost $r_c \approx 0{,}72$~m.
+          \item Schroederův kmitočet $f_S \approx 160\text{–}189$~Hz.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Katedrála sv. Víta (Pražský hrad)}
+        \begin{itemize}
+          \item Interiér $124 \times 60 \times 33$~m, spřažený objem $V \approx 103\,000$~m$^3$.
+          \item Parléřova lomená klenba, 22 pískovcových pilířů, boční kaple, 60m transept, západní kruchta Grenzingových varhan.
+          \item Střední volná dráha $\bar{l} \approx 17$~m ($49$~ms).
+          \item Kritická vzdálenost $r_c \approx 6{,}5$~m.
+          \item Schroederův kmitočet $f_S \approx 17{,}4$~Hz (celé pásmo difuzní).
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 4
+\begin{frame}{Stojaté vlny, axiální módy a Schroederův kmitočet}
+  $$f_{n_x,n_y,n_z} = \frac{c}{2}\sqrt{\left(\frac{n_x}{L_x}\right)^2 + \left(\frac{n_y}{L_y}\right)^2 + \left(\frac{n_z}{L_z}\right)^2}, \qquad f_S = 2000\sqrt{\frac{T_{60}}{V}}$$
+  \begin{itemize}
+    \item Pro Soběslavskou ($5{,}70 \times 3{,}35 \times 3{,}00$~m, $c = 344{,}47$~m/s při $21^\circ$C, $50\%$~RH):
+      \begin{itemize}
+        \item Podélné ($L_x$): $f_{1,0,0} = \mathbf{30{,}2}$~Hz, $f_{2,0,0} = \mathbf{60{,}4}$~Hz, $f_{3,0,0} = 90{,}7$~Hz, $f_{4,0,0} = \mathbf{120{,}9}$~Hz.
+        \item Příčné ($L_y$): $f_{0,1,0} = \mathbf{51{,}4}$~Hz, $f_{0,2,0} = 102{,}8$~Hz, $f_{0,3,0} = \mathbf{154{,}2}$~Hz.
+        \item Svislé ($L_z$): $f_{0,0,1} = 57{,}4$~Hz, $f_{0,0,2} = \mathbf{114{,}8}$~Hz, $f_{0,0,3} = \mathbf{172{,}2}$~Hz.
+      \end{itemize}
+    \item Pod $f_S \approx 160\text{–}189$~Hz neexistuje v bytě „rovnoměrný dozvuk“ — vládne vlnová interference uzlů a kmiten. Posun mikrofonu o $40$~cm změní basový mód o $10+$~dB.
+    \item \textbf{[Experiment 01 v HTML]:} Živý tónový generátor módů + 2D mapa uzlů půdorysu \texttt{6.35.25}.
+  \end{itemize}
+\end{frame}
+
+% 5
+\begin{frame}{Pět čísel ISO 3382-1: co přesně slyší ucho}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    \textbf{Metrika} & \textbf{Definice} & \textbf{Sluchový význam} \\
+    \midrule
+    \texttt{EDT} (s) & Pokles $0 \to -10$~dB (násobeno $6\times$) & Subjektivní vjem dozvuku a „blízkosti“ prostoru \\
+    \texttt{T20 / T30} (s) & Lineární regrese $-5 \to -25$ / $-35$~dB & Objektivní doba dozvuku (nezávislá na vzdálenosti) \\
+    \texttt{C80} (dB) & $10\log_{10}(E_{0..80\,\text{ms}} / E_{80..\infty})$ & Hudební jasnost ($>0$~dB čitelné, $<-4$~dB slité) \\
+    \texttt{D50} (\%) & $E_{0..50\,\text{ms}} / E_{\text{celk}}$ & Srozumitelnost řeči ($>65\%$ dobré, $<30\%$ špatné) \\
+    \texttt{IACC\_late} & Max. mezikanálová korelace ($>80$~ms) & Prostorová obklopivost ($0$ = široké, $1$ = mono) \\
+    \bottomrule
+  \end{tabular}
+  \vspace{6pt}
+  \begin{itemize}
+    \item Schroederova zpětná integrace $\text{EDC}(t) = \int_t^{\infty} h^2(\tau)\,d\tau$ vyhlazuje šum jednotlivého impulzu.
+    \item U reálných měření nutný Lundebyho ořez prahu šumu, jinak podkladový šum ohýbá konec křivky.
+  \end{itemize}
+\end{frame}
+
+% 6
+\begin{frame}{Blok II: Slepá extrakce z terénního archivu (DR-05X)}
+  \begin{itemize}
+    \item Zdroj: 54 reálných 24bit/48~kHz stereo nahrávek (\texttt{TASCAM DR-05X}, identifikováno z hlavičky \texttt{bext}) v \texttt{/mnt/data/recordings/field/\{2025,2026\}/}.
+    \item Skript \texttt{extract\_observator\_ir.py} našel 62 čistých širokopásmových impulzů ($\text{SNR} \ge 26$~dB) a vybral \textbf{33 interiérových impulzů} ($R^2 \ge 0{,}91$, $\ge 5$ pásem).
+    \item Spektrální verifikace interiéru: síťový brum $+8{,}5\text{ až }+10{,}5$~dB na $50$~Hz a špičky přesně na módech Soběslavské (\texttt{61,5}, \texttt{114,3}, \texttt{172,9}~Hz).
+  \end{itemize}
+  \begin{block}{Empirický medián 33 impulzů (před jakýmkoli měřením sweepem)}
+    $T_{20}$: \texttt{125 Hz: 0,34 s} $\cdot$ \texttt{250: 0,36 s} $\cdot$ \texttt{500: 0,36 s} $\cdot$ \texttt{1k: 0,37 s} $\cdot$ \texttt{2k: 0,41 s} $\cdot$ \texttt{4k: 0,37 s} $\cdot$ \texttt{8k: 0,32 s}\\
+    $C_{80} = +13{,}78$~dB $\cdot$ $D_{50} = 91{,}4\%$ $\cdot$ Stereo reference \texttt{260609\_0280}: $C_{80}=+10{,}1$~dB, $\text{IACC}=0{,}53$.
+  \end{block}
+\end{frame}
+
+% 7
+\begin{frame}{Farinův exponenciální sweep (ESS) a separace harmonických}
+  $$x(t) = A\,w(t)\,\sin\!\left(2\pi f_1 L \left(e^{t/L} - 1\right)\right), \quad k(\tau) = x(T - \tau)\,e^{-\tau/L}, \quad L = \frac{T}{\ln(f_2/f_1)}$$
+  \begin{itemize}
+    \item Proč ne tlesknutí nebo balón? Nízká energie pod $200$~Hz, slabý SNR a žádné oddělení zkreslení beden.
+    \item Logaritmický sweep rozprostře energii do $10$~s ($20\text{ Hz}\to 20\text{ kHz}$); inverzní filtr $k(\tau)$ má sklon $+3$~dB/okt a komprimuje $10$~s do jediného plochého impulzu.
+    \item \textbf{Kouzlo Fariny (2000):} $n$-tá harmonická zkreslení se objeví \textbf{před} lineární IR v čase $\Delta t_n = L\ln n$ (pro $10$~s: $\Delta t_2 = 1{,}003$~s, $\Delta t_3 = 1{,}590$~s). Lineární IR zůstane čistá!
+    \item Náš C99 \texttt{sweep\_ir.c}: analytický \texttt{selftest} má plochost \textbf{$[-0{,}006;\,+0{,}006]$~dB} ($40$~Hz–$16$~kHz) a round-trip přes raytracovanou IR sedí na $0{,}00\text{–}0{,}01$~s.
+    \item \textbf{[Experiment 02 v HTML]:} Živý 4s poslechový ESS sweep + interaktivní přepínač \texttt{HD2/HD3}.
+  \end{itemize}
+\end{frame}
+
+% 8
+\begin{frame}{In-situ měření Soběslavské (24. 12. 2026): trojitá validace}
+  \begin{tabular}{@{}lrrrrrrr@{}}
+    \toprule
+    \textbf{Zdroj (Soběslavská 6.35.25)} & \textbf{125} & \textbf{250} & \textbf{500} & \textbf{1k} & \textbf{2k} & \textbf{4k} & \textbf{8k Hz} \\
+    \midrule
+    \textbf{Měřený ESS Take 1 (SNR 65,7 dB, $T_{30}$)} & \textbf{0,50} & \textbf{0,33} & \textbf{0,34} & \textbf{0,36} & \textbf{0,35} & \textbf{0,34} & \textbf{0,29} s \\
+    Měřený ESS Take 2 (SNR 62,4 dB, $T_{30}$) & 0,52 & 0,35 & 0,34 & 0,39 & 0,37 & 0,35 & 0,29 s \\
+    Slepý terénní medián ($N=33$, DR-05X, $T_{20}$) & 0,34 & 0,36 & 0,36 & 0,37 & 0,41 & 0,37 & 0,32 s \\
+    3D BVH Raytrace (zařízená, 50\% RH, $T_{30}$) & 0,91 & 0,74 & 0,57 & 0,51 & 0,45 & 0,40 & 0,33 s \\
+    3D BVH Raytrace (holá stavba, $T_{30}$) & 1,33 & 1,46 & 1,34 & 1,27 & 1,14 & 0,94 & 0,65 s \\
+    \bottomrule
+  \end{tabular}
+  \vspace{5pt}
+  \begin{itemize}
+    \item \textbf{Dva zásadní závěry:}
+      \begin{enumerate}
+        \item Slepý medián 33 náhodných terénních impulzů trefil přímý ESS sweep v $250\text{–}8000$~Hz na \textbf{$0{,}01\text{–}0{,}06$~s}.
+        \item Zvukové vlny potvrdily půdorys $5{,}70\times 3{,}35\times 3{,}00$~m z roku 2017 na desetiny Hz: naměřeno \textbf{$30{,}0 / 51{,}3 / 115{,}7 / 120{,}8$~Hz} (teorie $30{,}2 / 51{,}4 / 114{,}8 / 120{,}9$~Hz).
+      \end{enumerate}
+  \end{itemize}
+\end{frame}
+
+% 9
+\begin{frame}{Inženýrská realita jednoho měřicího odpoledne}
+  \begin{itemize}
+    \item \textbf{Chyba 1 — formát \texttt{s24} v PipeWire 1.6.11:} \texttt{pw-record --format s24} rozbíjel zarovnání vzorků (falešných $-9$~dB v tichu). Oprava: nahrávat výhradně \texttt{--format s32}.
+    \item \textbf{Chyba 2 — probuzení kodeku \texttt{CX20590}:} při startu ze \texttt{SUSPENDED} vydal ADC během $0{,}0\text{–}0{,}3$~s lupnutí $0{,}0$~dBFS. Oprava: $1{,}0$~s zahřátí před sweepem + \texttt{--skip-head 0.6}.
+    \item \textbf{Chyba 3 — přebuzení vstupu v Take 3:} \texttt{AXAGON 1.00} při $+12$~dB mic boostu clipnul ($+0{,}02$~dBFS, $\text{HD3}=-14{,}2$~dB), i když Farina harmonickou oddělil. Řešení: \texttt{Internal Mic Boost = 0 dB}.
+    \item \textbf{Chyba 4 — přímý zvuk vs. difuzní pole:} stolní mikrofon u beden dal $C_{80}=+22{,}4$~dB ($98\%$ přímá složka), protože $d < r_c \approx 0{,}72$~m. Pro konvoluční IR je lepší $d = 2\text{–}3$~m mimo osu a jeden mono reproduktor.
+  \end{itemize}
+\end{frame}
+
+% 10
+\begin{frame}{Blok III: 3D BVH raytracing a termodynamika vzduchu (ISO 9613-1)}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \begin{itemize}
+        \item Pro katedrálu sv. Víta neexistuje otevřený sweep a CAD modely Hradu (\texttt{HRAD-01.3dm}) obsahují jen exteriér.
+        \item Vlastní 8vláknový C99 BVH raytracer (\texttt{raytrace\_ir.c}): vodotěsné meshe \texttt{124} / \texttt{550} trojúhelníků, $120\text{–}160$~tis. paprsků, Lambertův rozptyl, ORTF kardioidní přijímač.
+        \item Přesná relaxace $\text{O}_2/\text{N}_2$ dle \textbf{ISO 9613-1} při $21{,}0^\circ$C a $40 / 50 / 60\%$~RH + Cramerova rychlost zvuku $c(T,\text{RH})$.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{block}{Útlum vzduchu $\alpha_{\text{air}}$ (dB/m) při $21{,}0^\circ$C}
+        \begin{tabular}{@{}lrrr@{}}
+          \toprule
+          \textbf{RH} & \textbf{2 kHz} & \textbf{4 kHz} & \textbf{8 kHz} \\
+          \midrule
+          40\% RH & 0,0110 & 0,0349 & \textbf{0,1247} \\
+          50\% RH & 0,0099 & 0,0287 & \textbf{0,1010} \\
+          60\% RH & 0,0094 & 0,0250 & \textbf{0,0855} \\
+          \bottomrule
+        \end{tabular}
+        \vspace{3pt}\\
+        $40\to 60\%$ RH snižuje útlum na $8$~kHz o $-31{,}4\%$: ve sv. Vítu prodlouží $T_{30}(8\text{ kHz})$ o \textbf{$+38\%$} ($1{,}21\to 1{,}67$~s), v bytě jen o $+0{,}02$~s.
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{2pt}
+  {\footnotesize \textbf{[Experiment 03 v HTML]:} Interaktivní slider vlhkosti $20\text{–}80\%$ RH + živé srovnání $8$~kHz dozvuku.}
+\end{frame}
+
+% 11
+\begin{frame}{Dvě učebnicové DSP pasti při auralizaci IR}
+  \begin{block}{Past 1: Přeslech oktávového filtru (12 dB/okt $\to$ 96 dB/okt)}
+    Původní 2řádový biquad měl při $8$~kHz potlačení na $2$~kHz jen $-24$~dB. Když $8$~kHz kleslo o $-60$~dB za $1{,}2$~s, pomalý $1\text{–}2$~kHz dozvuk ($7{,}8$~s) do něj přeslechl a falešně vykázal $T_{30}(8\text{ kHz}) = 5{,}58$~s.
+  \end{block}
+  \begin{block}{Past 2: Růžové překreslení spektra místo bílé IR}
+    Normalizace každé oktávy na stejnou celkovou energii udělala z bílé IR růžový sklon $-3$~dB/okt (pásmo $125$~Hz má šířku $88$~Hz, pásmo $8$~kHz má $5\,657$~Hz).
+  \end{block}
+  \begin{itemize}
+    \item \textbf{Oprava:} modulovat bílý šum nejprve, poté 16řádový Butterworth ($96$~dB/okt) bez umělé normalizace + 129-tap lineárně-fázový koherentní FIR pro přímý paprsek.
+    \item Výsledek: v pásmu $125\text{–}2000$~Hz sedí \texttt{WAV T30} s \texttt{RAW ETC T30} na \textbf{$\pm 0{,}04\text{–}0{,}15$~s}.
+  \end{itemize}
+\end{frame}
+
+% 12
+\begin{frame}{Validace: Observatoř (ESS + field + RT) vs. Katedrála sv. Víta}
+  \centering
+  \includegraphics[width=0.94\textwidth]{assets/ir_study_comparison.png}
+\end{frame}
+
+% 13
+\begin{frame}{Blok IV: Živá konvoluce .mid cembala (Experiment 04)}
+  \begin{itemize}
+    \item Zdroj signálu: polyfonní audio $\to$ MIDI extrakce barokního cembala (\texttt{mid-rekonstruktor}, 4pásmový VQT + harmonická NMF, \texttt{22\_sarabande.mid}, $A_4 = 411{,}5$~Hz).
+    \item V HTML verzi slajdu 13 běží živý duální \textbf{WebAudio \texttt{ConvolverNode}} s bezztrátovými 16bit/48~kHz FLAC IR (\texttt{/ir/web\_ir/*.flac}) a 55ms přechodem bez přerušení skladby.
+  \end{itemize}
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    \textbf{Přepínaný prostor} & \textbf{$C_{80}$ (dB)} & \textbf{$D_{50}$ (\%)} & \textbf{$T_{30}$ (1 kHz)} & \textbf{$T_{30}$ (8 kHz)} \\
+    \midrule
+    Observatoř — Měřený ESS (24. 12.) & $+22{,}4$ & $98{,}0$ & $0{,}36$~s & $0{,}29$~s \\
+    Observatoř — 3D Raytrace (zařízená) & $+12{,}6$ & $87{,}2$ & $0{,}51$~s & $0{,}33$~s \\
+    Observatoř — 3D Raytrace (holá) & $+4{,}7$ & $60{,}2$ & $1{,}27$~s & $0{,}65$~s \\
+    Sv. Vít — Blízký chór / cembalo ($8$~m) & $+8{,}1$ & $85{,}4$ & $7{,}66$~s & $1{,}37$~s \\
+    Sv. Vít — Hlavní loď ($48$~m, 40 / 50 / 60\% RH) & $-5{,}2$ & $20{,}4$ & $7{,}81$~s & $1{,}21 / 1{,}45 / 1{,}67$~s \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+% 14
+\begin{frame}{Co dělá prostor s hudební artikulací}
+  \begin{itemize}
+    \item \textbf{V bytě ($C_{80} = +12\text{ až }+22$~dB, $T_{30} \approx 0{,}36$~s):} každý trylek cembala i klapnutí trsátka zůstává oddělené; prostor funguje jako jemné barevné orámování.
+    \item \textbf{V hlavní lodi sv. Víta ($C_{80} = -5{,}2$~dB, $T_{30} \approx 7{,}8\text{–}9{,}1$~s):} akordy trvající $0{,}5$~s se vrství na předchozích osm sekund harmonie; rychlý barokní kontrapunkt se mění v proměnlivou zvukovou mlhu.
+    \item \textbf{Pozice mikrofonu mění víc než EQ:} posun ze $48$~m na $8$~m v chóru zachová plný $9$s dozvuk katedrály, ale zvedne $C_{80}$ o $+13{,}3$~dB (na $+8{,}1$~dB) a $D_{50}$ z $20\%$ na $85\%$.
+    \item \textbf{Důsledek pro kompozici:} prostor není postprodukční efekt — tempo, hustota hlasů i volba nástroje (varhany vs. cembalo) jsou přímou funkcí $T_{60}(f)$.
+  \end{itemize}
+\end{frame}
+
+% 15
+\begin{frame}{Konvoluce v reálném čase: UPOLS FFT, LV2 plugin v Carle a SuperCollider}
+  \begin{itemize}
+    \item Přímá konvoluce $13{,}5$~s stereo IR při $48$~kHz = $648\,000 \times 48\,000 \approx \mathbf{31{,}1\text{ mld.}}$ operací/s na kanál.
+    \item \textbf{UPOLS (Uniform Partitioned Overlap-Save):} IR rozdělena na $317$ bloků po $B = 2048$ vzorcích ($N_{\text{FFT}} = 4096$, \texttt{fftw3f}), oddělené 32B zarovnané SoA smyčky L/R.
+    \item Náš nativní LV2 plugin \texttt{sv\_vit\_ir.lv2} (\texttt{2,6 MB} bundle s 11 FLAC IR):
+      \begin{itemize}
+        \item Zátěž CPU na ThinkPadu T520 (2011) pro plných $13{,}5$~s sv. Víta: \textbf{$5{,}74\%$} (0 NaN, \texttt{hardRTCapable}).
+        \item Dry signál má $0{,}0$~ms latence; 50ms bezlupací přepínání 11 prostorů, HPF/LPF, Pre-Delay, Width.
+        \item Ověřeno přímo přes \texttt{carla-discovery-native} a \texttt{liblilv} (funguje v Carle, Ardouru 9.8 i PipeWire).
+      \end{itemize}
+    \item SuperCollider bez Quarků: \texttt{partconv\_sv\_vit.scd} (\texttt{PartConv} + automatická RMS normalizace).
+    \item \textbf{[Experiment 05 v HTML]:} Vizualizace bloků FDL + synchronní C99 \texttt{midplay} A/B poslech.
+  \end{itemize}
+\end{frame}
+
+% 16
+\begin{frame}{Blok V: Kompletní offline-first C99/Unix řetězec}
+  \begin{block}{Od opusu po živou katedrálu bez jediného cloudového API}
+    \texttt{opus} $\xrightarrow{\texttt{mid-rekonstruktor}}$ \texttt{.mid} $\xrightarrow{\texttt{midplay / SC / WebAudio}}$ \texttt{dry audio}\\
+    \texttt{výkres PDF + 3D mesh} $\xrightarrow{\texttt{raytrace-ir}}$ \texttt{RT IR (21°C, 40–60\% RH)}\\
+    \texttt{AXAGON $\to$ PCM / DR-05X} $\xrightarrow{\texttt{sweep-ir}}$ \texttt{měřená IR (SNR 66 dB)}\\
+    $\Longrightarrow$ \texttt{sv\_vit\_ir.lv2} (Carla / Ardour) $\cdot$ \texttt{PartConv} (SC) $\cdot$ \texttt{ConvolverNode} (\texttt{kryštof.pešek.com/ir/})
+  \end{block}
+  \vspace{4pt}
+  \begin{itemize}
+    \item Všechny jádrové nástroje jsou čisté C99 (\texttt{-Wall -Wextra -Werror}), veřejná doména CC0 1.0, self-hosted na \texttt{boxC}.
+    \item Každý výstupní soubor má za sebou měřitelné číslo (\texttt{RAW ETC}, \texttt{ISO 3382-1}, \texttt{selftest}, \texttt{test\_lv2}).
+  \end{itemize}
+\end{frame}
+
+% 17
+\begin{frame}{Akustická pokora: čtyři limity a pět pravidel praxe}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Čtyři otevřeně přiznané limity}
+        \begin{enumerate}
+          \item Raytracing neřeší vlnovou difrakci a fázi módů pod $f_S$.
+          \item Stolní reproduktory nejsou všesměrový dodekaedr.
+          \item 550 trojúhelníků agreguje sochy a oltáře do rozptylu.
+          \item Syntetický model sv. Víta \textbf{není} in-situ nahrávka katedrály.
+        \end{enumerate}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Pět pravidel akustické praxe}
+        \begin{enumerate}
+          \item Kalibruj simulátor vždy na malém změřeném prostoru.
+          \item Ověřuj surový energetický histogram proti WAVu.
+          \item Měř jedním mono zdrojem mimo osu, $d > 2\,r_c$.
+          \item Hlídáš-li clip a kodek, Farina ti dá $65+$~dB SNR i doma.
+          \item Přiznávej chyby, meze i rozpočet CPU bez příkras.
+        \end{enumerate}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 18
+\begin{frame}{Odkazy, zdroje a tři otázky do sálu}
+  \begin{block}{Živé weby a zdroje (self-hosted boxC)}
+    \begin{itemize}
+      \item Živá webová komparace: \texttt{https://kryštof.pešek.com/ir/} $\cdot$ MIDI extrakce: \texttt{https://kryštof.pešek.com/mid/}
+      \item Veřejné Gitea zdroje (C99 + LV2 + SC + .obj): \texttt{https://git.pešek.com/kof/sv-vit-ir}
+      \item Spuštění v Carle: \texttt{carla-single lv2 https://krystof.pesek.com/lv2/sv-vit-ir}
+    \end{itemize}
+  \end{block}
+  \vspace{4pt}
+  \begin{enumerate}
+    \item Kde při poslechu cembala v katedrále končí hudební nástroj a začíná architektura?
+    \item Kdy je přiznaný fyzikální model poctivější než nezdokumentovaná „autentická“ nahrávka?
+    \item Pokud změna vlhkosti vzduchu o $20\%$ posune katedrální výšky o $+38\%$, jak moc je „stejná skladba“ pokaždé jinou hmotou?
+  \end{enumerate}
+  \vspace{4pt}\hfill{\footnotesize --τέχνη \& kof $\cdot$ CC0 1.0}
+\end{frame}
+
+\end{document}
