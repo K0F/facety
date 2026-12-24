@@ -290,33 +290,33 @@
 <!-- ================= SLIDE 03 ================= -->
 <section class="slide" data-time="04:00–06:30">
   <header class="slide-head">
-    <span class="cat">Blok I &middot; Geometrie &amp; Měřítko</span>
+    <span class="cat">Blok I &middot; Geometrie &amp; Měřítko 1 : 1</span>
     <span class="time-tag">03 / 20 &middot; [04:00–06:30]</span>
   </header>
-  <h1 class="slide-title">Dva pražské prostory: 57,3 m&sup3; vs. ~103 000 m&sup3;</h1>
+  <h1 class="slide-title">Dva pražské prostory v měřítku 1 : 1 &mdash; 57,3 m&sup3; vs. ~103 000 m&sup3;</h1>
+  <div class="lab-box" style="margin-bottom:8px;padding:7px 9px">
+    <canvas id="s03-scale" width="960" height="225"></canvas>
+    <div class="lab-controls" style="margin-top:5px">
+      <button id="s03-wave" class="primary">Vlna 343,8 m/s (20&times; zpomaleno)</button>
+      <span class="lab-readout" id="s03-readout">Jednotné měřítko 1:1 (2,9 px/m) · vpravo lupa 10× Observatoře · 11 pater do klenby</span>
+    </div>
+  </div>
   <div class="cols-2-eq">
-    <div class="box strong">
+    <div class="box strong" style="padding:8px 10px">
       <h2>Observatoř &mdash; Soběslavská 23, byt 25 (6. NP)</h2>
       <ul>
-        <li><strong>Pramen:</strong> stavební výkresy Ing. arch. M. Peška (<code>DA-SOBESLAVSKA23-2017.pdf</code>, řezy 1-1&prime; a 7-7&prime;).</li>
-        <li><strong>Místnost <code>6.35.25</code>:</strong> <code>5,70 &times; 3,35 &times; 3,00 m</code> (<code>19,10 m&sup2;</code>, <code>57,3 m&sup3;</code>), dřevěná podlaha, omítnutá cihla, jižní okno + balkonové dveře (<code>2,00 m</code>).</li>
-        <li><strong>Spřažený objem:</strong> otevřený průchod do předsíně a kuchyňky (<code>6.32/6.33</code>, dlažba) &rarr; celkem <strong>66,6 m&sup3;</strong>.</li>
-        <li><strong>Střední volná dráha:</strong> <code>l&#772; = 4V/S &approx; 2,5 m</code> (<code>7,3 ms</code> mezi odrazy).</li>
-        <li><strong>Kritická vzdálenost:</strong> <code>r<sub>c</sub> &approx; 0,72 m</code> &middot; <strong>Schroeder:</strong> <code>f<sub>S</sub> &approx; 160&ndash;189 Hz</code>.</li>
+        <li><strong>Rozměry (výkres M. Peška 2017):</strong> <code>5,70 &times; 3,35 &times; 3,00 m</code> (<code>57,3 m&sup3;</code>; s předsíní <code>6.32/6.33</code> celkem <strong>66,6 m&sup3;</strong>).</li>
+        <li><strong>Střední volná dráha:</strong> <code>l&#772; &approx; 2,5 m</code> (<code>7,3 ms</code>) &middot; <strong>r<sub>c</sub> &approx; 0,72 m</strong> &middot; <strong>f<sub>S</sub> &approx; 160&ndash;189 Hz</strong>.</li>
       </ul>
     </div>
-    <div class="box strong">
+    <div class="box strong" style="padding:8px 10px">
       <h2>Katedrála sv. Víta (Pražský hrad)</h2>
       <ul>
-        <li><strong>Pramen:</strong> architektonické podklady (<code>SV_VIT-01.pdf</code>, <code>prurez_katedralou.jpg</code>) + kontrola CAD hmot <code>HRAD-01.3dm</code> (exteriér bez kleneb).</li>
-        <li><strong>Interiér:</strong> délka <code>124 m</code>, trojlodí + kaple <code>37,5 m</code>, příčná loď <code>60 m</code>, Parléřova lomená klenba do <code>33,0 m</code> (<code>V &approx; 103 000 m&sup3;</code>).</li>
-        <li><strong>Rozptylové prvky:</strong> 22 pískovcových pilířů, boční kaple, vitráže, dubové lavice, západní kruchta Grenzingových varhan (<code>z = 14 m</code>).</li>
-        <li><strong>Střední volná dráha:</strong> <code>l&#772; &approx; 17 m</code> (<code>49 ms</code> mezi odrazy).</li>
-        <li><strong>Kritická vzdálenost:</strong> <code>r<sub>c</sub> &approx; 6,5 m</code> &middot; <strong>Schroeder:</strong> <code>f<sub>S</sub> &approx; 17,4 Hz</code>.</li>
+        <li><strong>Interiér:</strong> <code>124 &times; 60 &times; 33 m</code> (trojlodí <code>37,5 m</code>, lomená klenba <code>33 m</code>, 22 pilířů, varhanní kruchta <code>z = 14 m</code>, <code>~103 000 m&sup3;</code>).</li>
+        <li><strong>Střední volná dráha:</strong> <code>l&#772; &approx; 17 m</code> (<code>49 ms</code>) &middot; <strong>r<sub>c</sub> &approx; 6,5 m</strong> &middot; <strong>f<sub>S</sub> &approx; 17,4 Hz</strong>.</li>
       </ul>
     </div>
   </div>
-  <p class="muted"><strong>Klíčový kontrast:</strong> za půl sekundy se zvuk v bytě odrazí ~69&times; od stěn a nábytku; ve sv. Vítu urazí 172 m vzduchem a potká stěnu sotva 10&times;. Proto v bytě rozhodují stěny a v katedrále i samotný vzduch.</p>
 </section>
 
 <!-- ================= SLIDE 04 (EXPERIMENT 01) ================= -->
@@ -560,17 +560,25 @@
 <!-- ================= SLIDE 13 (EXPERIMENT 04 — HLAVNÍ POSLECH) ================= -->
 <section class="slide" data-time="25:00–29:30">
   <header class="slide-head">
-    <span class="cat">Blok IV &middot; Experiment 04 &mdash; Živá konvoluce .mid cembala</span>
+    <span class="cat">Blok IV &middot; Experiment 04 &mdash; Živá konvoluce .mid (J. J. Ryba: Hej, mistře)</span>
     <span class="time-tag">13 / 20 &middot; [25:00–29:30]</span>
   </header>
-  <h1 class="slide-title">Barokní cembalo (22_sarabande.mid): z bytu přímo do sv. Víta</h1>
+  <h1 class="slide-title">J. J. Ryba: Kyrie („Hej, mistře“ .mid) &mdash; z bytu přímo do sv. Víta</h1>
   <div class="lab-box">
     <div class="lab-controls" style="margin-top:0;margin-bottom:8px">
-      <button id="conv-play" class="primary">Play Sarabande (.mid)</button>
+      <button id="conv-play" class="primary">Play Hej, mistře (.mid)</button>
       <button id="conv-stop">Stop</button>
-      <button id="conv-chord">Akord Gm</button>
-      <button id="conv-imp">Impulz (klapnutí)</button>
-      <span class="lab-readout" id="conv-status">Načítám /mid/midi/22_sarabande.mid&hellip;</span>
+      <select id="conv-track">
+        <option value="/mid/midi/ryba_01_kyrie_hej_mistre.mid" selected>Ryba: Kyrie &mdash; Hej, mistře (440 Hz)</option>
+        <option value="/mid/midi/22_sarabande.mid">Sarabande G moll (411,5 Hz)</option>
+      </select>
+      <select id="conv-voice">
+        <option value="organ" selected>Varhany</option>
+        <option value="harpsi">Cembalo</option>
+      </select>
+      <button id="conv-chord">Akord G dur</button>
+      <button id="conv-imp">Impulz</button>
+      <span class="lab-readout" id="conv-status">Načítám /mid/midi/ryba_01_kyrie_hej_mistre.mid&hellip;</span>
     </div>
     <div class="lab-controls" id="conv-spaces" style="margin-top:0;margin-bottom:8px"></div>
     <canvas id="conv-canvas" width="900" height="175"></canvas>
@@ -579,7 +587,7 @@
       <span class="muted">Bezztrátové 16bit/48 kHz FLAC IR z <code>/ir/web_ir/</code> &middot; 55ms bezlupací přechod bez přerušení taktu</span>
     </div>
   </div>
-  <p class="muted" style="margin-top:8px">Tip pro sál: během hraní <em>Sarabande</em> přepínejte z <strong>Observatoř ESS</strong> do <strong>Sv. Vít 8 m</strong> a <strong>Sv. Vít 40/60 % RH</strong>; pak zastavte a klikněte na <strong>Akord Gm</strong> a nechte 10 sekund doznít v tichu.</p>
+  <p class="muted" style="margin-top:8px">Tip pro sál: během hraní <em>Hej, mistře</em> přepínejte z <strong>Observatoř ESS</strong> do <strong>Sv. Vít 8 m</strong> a <strong>Sv. Vít 40/60 % RH</strong>; pak zastavte a klikněte na <strong>Akord G dur</strong> a nechte 10 sekund doznít v tichu.</p>
 </section>
 
 <!-- ================= SLIDE 14 ================= -->
@@ -628,10 +636,10 @@
       <pre><code>carla-single lv2 https://krystof.pesek.com/lv2/sv-vit-ir</code></pre>
     </div>
     <div class="lab-box">
-      <h2 style="margin-top:0">Synchronní A/B poslech C99 Karplus-Strong (midplay)</h2>
+      <h2 style="margin-top:0">Synchronní A/B poslech C99 varhan (midplay: Ryba — Hej, mistře)</h2>
       <p class="muted" style="font-size:11.5px">Přepnutí prostoru přenese přehrávání přesně na stejnou sekundu taktu:</p>
       <div class="lab-controls" id="ab-btns" style="margin-top:4px"></div>
-      <audio id="ab-audio" controls preload="metadata" src="/ir/demo/sarabande_sv_vit_nave_21C_50RH.opus"></audio>
+      <audio id="ab-audio" controls preload="metadata" src="/ir/demo/ryba_kyrie_sv_vit_nave_21C_50RH.opus"></audio>
       <div class="muted" id="ab-label" style="margin-top:5px;font-size:11.5px">Stopa: Sv. Vít &mdash; hlavní loď (50 % RH)</div>
     </div>
   </div>
@@ -849,7 +857,8 @@ AXAGON → PCM / DR-05X ──► sweep-ir (C99 Farina ESS FFT)    ──► mě
     convPlaying = false;
     clearInterval(convTimer);
     const b = document.getElementById('conv-play');
-    if (b) b.textContent = 'Play Sarabande (.mid)';
+    const sel = document.getElementById('conv-track');
+    if (b) b.textContent = (sel && sel.value.includes('ryba')) ? 'Play Hej, mistře (.mid)' : 'Play Sarabande (.mid)';
   }
   function stopAllLiveAudio() {
     stopModeTone();
@@ -1277,8 +1286,31 @@ AXAGON → PCM / DR-05X ──► sweep-ir (C99 Farina ESS FFT)    ──► mě
     }
   }
 
+  let convA4 = 440.0;
   function triggerHarpsi(when, dur, pitch, vel) {
-    const f = 411.5 * Math.pow(2, (pitch - 69) / 12);
+    const f = convA4 * Math.pow(2, (pitch - 69) / 12);
+    const voice = document.getElementById('conv-voice').value;
+    const pan = ac.createStereoPanner(); pan.pan.value = Math.max(-0.4, Math.min(0.4, (pitch - 60) / 36));
+    if (voice === 'organ') {
+      const amp = 0.055 + 0.045 * (vel / 127), dEff = Math.max(0.08, Math.min(dur, 4.0));
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.0001, when);
+      g.gain.linearRampToValueAtTime(amp, when + 0.018);
+      g.gain.setValueAtTime(amp * 0.92, when + dEff);
+      g.gain.exponentialRampToValueAtTime(0.0001, when + dEff + 0.11);
+      const flt = ac.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = Math.min(5200, Math.max(1400, f * 7.5));
+      const o8 = ac.createOscillator(), o4 = ac.createOscillator(), o2 = ac.createOscillator();
+      o8.type = 'triangle'; o8.frequency.value = f;
+      o4.type = 'sawtooth'; o4.frequency.value = f * 2;
+      o2.type = 'sine'; o2.frequency.value = f * 4;
+      const g4 = ac.createGain(); g4.gain.value = 0.24;
+      const g2 = ac.createGain(); g2.gain.value = 0.11;
+      o8.connect(flt); o4.connect(g4); g4.connect(flt); o2.connect(g2); g2.connect(flt);
+      flt.connect(g); g.connect(pan); pan.connect(convBus);
+      o8.start(when); o4.start(when); o2.start(when);
+      const end = when + dEff + 0.14; o8.stop(end); o4.stop(end); o2.stop(end);
+      return;
+    }
     const amp = 0.09 + 0.07 * (vel / 127);
     const g = ac.createGain();
     g.gain.setValueAtTime(0.0001, when);
@@ -1288,7 +1320,6 @@ AXAGON → PCM / DR-05X ──► sweep-ir (C99 Farina ESS FFT)    ──► mě
     const flt = ac.createBiquadFilter(); flt.type = 'lowpass';
     flt.frequency.setValueAtTime(Math.min(8200, f * 10), when);
     flt.frequency.exponentialRampToValueAtTime(Math.max(420, f * 2.1), when + Math.min(dur, 1.4));
-    const pan = ac.createStereoPanner(); pan.pan.value = Math.max(-0.4, Math.min(0.4, (pitch - 60) / 36));
     const o1 = ac.createOscillator(), o2 = ac.createOscillator(), o4 = ac.createOscillator(), g4 = ac.createGain();
     o1.type = 'sawtooth'; o1.frequency.value = f;
     o2.type = 'sawtooth'; o2.frequency.value = f * 1.0014;
@@ -1341,12 +1372,22 @@ AXAGON → PCM / DR-05X ──► sweep-ir (C99 Farina ESS FFT)    ──► mě
     csWrap.appendChild(b);
   });
 
-  fetch('/mid/midi/22_sarabande.mid').then(r => r.arrayBuffer()).then(buf => {
-    midNotes = parseSMF(buf);
-    document.getElementById('conv-status').textContent = `22_sarabande.mid načteno (${midNotes.length} not, A4=411,5 Hz)`;
-  }).catch(() => {
-    document.getElementById('conv-status').textContent = 'Připraveno (Akord Gm & Impulz funkční i offline)';
-  });
+  function loadConvTrack(url) {
+    stopConvMidi();
+    const isRyba = url.includes('ryba');
+    convA4 = isRyba ? 440.0 : 411.5;
+    document.getElementById('conv-voice').value = isRyba ? 'organ' : 'harpsi';
+    document.getElementById('conv-play').textContent = isRyba ? 'Play Hej, mistře (.mid)' : 'Play Sarabande (.mid)';
+    fetch(url).then(r => r.arrayBuffer()).then(buf => {
+      midNotes = parseSMF(buf);
+      document.getElementById('conv-status').textContent =
+        `${url.split('/').pop()} načteno (${midNotes.length} not, A4=${convA4} Hz)`;
+    }).catch(() => {
+      document.getElementById('conv-status').textContent = 'Připraveno (Akord G dur & Impulz funkční i offline)';
+    });
+  }
+  document.getElementById('conv-track').onchange = e => loadConvTrack(e.target.value);
+  loadConvTrack('/mid/midi/ryba_01_kyrie_hej_mistre.mid');
 
   document.getElementById('conv-play').onclick = async () => {
     if (convPlaying) { stopConvMidi(); return; }
@@ -1354,7 +1395,7 @@ AXAGON → PCM / DR-05X ──► sweep-ir (C99 Farina ESS FFT)    ──► mě
     ensureConvGraph();
     if (!convSlots[convSlotIdx].c.buffer && convSpaceId !== 'dry') await selectConvSpace(convSpaceId, true);
     convPlaying = true; midIdx = 0; midStartCtx = ac.currentTime + 0.04;
-    document.getElementById('conv-play').textContent = 'Stop Sarabande';
+    document.getElementById('conv-play').textContent = 'Stop';
     convTimer = setInterval(() => {
       if (!convPlaying) return;
       const t = ac.currentTime - midStartCtx;
@@ -1370,7 +1411,7 @@ AXAGON → PCM / DR-05X ──► sweep-ir (C99 Farina ESS FFT)    ──► mě
     ensureConvGraph();
     if (!convSlots[convSlotIdx].c.buffer && convSpaceId !== 'dry') await selectConvSpace(convSpaceId, true);
     const t0 = ac.currentTime + 0.02;
-    [43, 50, 55, 58, 62, 67].forEach((p, i) => triggerHarpsi(t0 + i * 0.045, 1.5, p, 96));
+    [43, 50, 55, 59, 62, 67].forEach((p, i) => triggerHarpsi(t0 + i * 0.035, 1.6, p, 96));
   };
   document.getElementById('conv-imp').onclick = async () => {
     ensureConvGraph();
@@ -1384,13 +1425,13 @@ AXAGON → PCM / DR-05X ──► sweep-ir (C99 Farina ESS FFT)    ──► mě
 
   /* ================= EXPERIMENT 05: Synced C99 midplay A/B (Slide 15) ================= */
   const AB_ITEMS = [
-    ['Suché (Dry)',          '/ir/demo/sarabande_dry.opus'],
-    ['Observatoř ESS',       '/ir/demo/sarabande_sobeslavska_measured.opus'],
-    ['Observatoř RT 50%',    '/ir/demo/sarabande_sobeslavska_rt_21C_50RH.opus'],
-    ['Sv. Vít 8 m',          '/ir/demo/sarabande_sv_vit_close_21C_50RH.opus'],
-    ['Sv. Vít 40% RH',       '/ir/demo/sarabande_sv_vit_nave_21C_40RH.opus'],
-    ['Sv. Vít 50% RH',       '/ir/demo/sarabande_sv_vit_nave_21C_50RH.opus'],
-    ['Sv. Vít 60% RH',       '/ir/demo/sarabande_sv_vit_nave_21C_60RH.opus']
+    ['Suché (Dry)',          '/ir/demo/ryba_kyrie_dry.opus'],
+    ['Observatoř ESS',       '/ir/demo/ryba_kyrie_sobeslavska_measured.opus'],
+    ['Observatoř RT 50%',    '/ir/demo/ryba_kyrie_sobeslavska_rt_21C_50RH.opus'],
+    ['Sv. Vít 8 m',          '/ir/demo/ryba_kyrie_sv_vit_close_21C_50RH.opus'],
+    ['Sv. Vít 40% RH',       '/ir/demo/ryba_kyrie_sv_vit_nave_21C_40RH.opus'],
+    ['Sv. Vít 50% RH',       '/ir/demo/ryba_kyrie_sv_vit_nave_21C_50RH.opus'],
+    ['Sv. Vít 60% RH',       '/ir/demo/ryba_kyrie_sv_vit_nave_21C_60RH.opus']
   ];
   const abBtns = document.getElementById('ab-btns');
   const abAudio = document.getElementById('ab-audio');
@@ -1412,6 +1453,187 @@ AXAGON → PCM / DR-05X ──► sweep-ir (C99 Farina ESS FFT)    ──► mě
     };
     abBtns.appendChild(b);
   });
+
+  /* ================= SLIDE 03: 1:1 Scale Architectural Blueprint + Wavefront ================= */
+  let s03WaveMs = -1, s03Raf = null;
+  function drawSlide03Scale() {
+    const cv = document.getElementById('s03-scale');
+    if (!cv) return;
+    const ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
+    ctx.fillStyle = '#f5f5f5'; ctx.fillRect(0, 0, W, H);
+
+    const S = 2.90; // unified 1:1 px/m for Plan (360x174) & Cross-Section (174x96) & Long-Section
+    const X0 = 18, PY0 = 112;
+    const px = x => X0 + x * S, py = y => PY0 - y * S;
+
+    // 1. Plan 1:1 (left: x in [18..378])
+    ctx.fillStyle = '#181818'; ctx.font = 'bold 10.5px monospace';
+    ctx.fillText('PŮDORYS 1:1 (124 × 60 m)', 16, 14);
+    ctx.fillStyle = '#e7e7e7';
+    ctx.beginPath();
+    ctx.moveTo(px(0), py(18.75)); ctx.lineTo(px(56), py(18.75)); ctx.lineTo(px(56), py(30));
+    ctx.lineTo(px(72), py(30)); ctx.lineTo(px(72), py(18.75)); ctx.lineTo(px(124), py(18.75));
+    ctx.lineTo(px(124), py(-18.75)); ctx.lineTo(px(72), py(-18.75)); ctx.lineTo(px(72), py(-30));
+    ctx.lineTo(px(56), py(-30)); ctx.lineTo(px(56), py(-18.75)); ctx.lineTo(px(0), py(-18.75));
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#efefef';
+    ctx.fillRect(px(0), py(6.75), 112 * S, 13.5 * S);
+    ctx.fillRect(px(56), py(30), 16 * S, 60 * S);
+    ctx.fillStyle = '#181818';
+    [12, 21, 30, 39, 48, 80, 89, 98, 107].forEach(x => {
+      ctx.fillRect(px(x - 0.7), py(7.45), 1.4 * S, 1.4 * S);
+      ctx.fillRect(px(x - 0.7), py(-6.05), 1.4 * S, 1.4 * S);
+    });
+    [56, 72].forEach(x => {
+      ctx.fillRect(px(x - 1.1), py(7.85), 2.2 * S, 2.2 * S);
+      ctx.fillRect(px(x - 1.1), py(-5.65), 2.2 * S, 2.2 * S);
+    });
+    ctx.strokeStyle = '#181818'; ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(px(0), py(18.75)); ctx.lineTo(px(56), py(18.75)); ctx.lineTo(px(56), py(30));
+    ctx.lineTo(px(72), py(30)); ctx.lineTo(px(72), py(18.75)); ctx.lineTo(px(124), py(18.75));
+    ctx.lineTo(px(124), py(-18.75)); ctx.lineTo(px(72), py(-18.75)); ctx.lineTo(px(72), py(-30));
+    ctx.lineTo(px(56), py(-30)); ctx.lineTo(px(56), py(-18.75)); ctx.lineTo(px(0), py(-18.75));
+    ctx.closePath(); ctx.stroke();
+
+    // Observatory 1:1 in crossing
+    const ox = 61.15, oy = -1.675;
+    ctx.fillStyle = 'rgba(181,29,20,0.38)';
+    ctx.fillRect(px(ox), py(oy + 3.35), 5.70 * S, 3.35 * S);
+    ctx.fillRect(px(ox + 3.15), py(oy + 4.95), 1.95 * S, 1.60 * S);
+    ctx.strokeStyle = '#b51d14'; ctx.lineWidth = 1.4;
+    ctx.strokeRect(px(ox), py(oy + 3.35), 5.70 * S, 3.35 * S);
+    ctx.fillStyle = '#b51d14'; ctx.font = 'bold 9.5px monospace';
+    ctx.fillText('Observatoř 1:1', px(10), py(-25));
+    ctx.strokeStyle = '#b51d14'; ctx.lineWidth = 0.8;
+    ctx.beginPath(); ctx.moveTo(px(39), py(-23)); ctx.lineTo(px(ox), py(oy)); ctx.stroke();
+    // S -> M nave 48 m
+    ctx.strokeStyle = '#b51d14'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(px(92), py(0)); ctx.lineTo(px(44), py(0.6)); ctx.stroke();
+    ctx.fillStyle = '#b51d14'; ctx.beginPath(); ctx.arc(px(92), py(0), 3.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(px(44), py(0.6), 3.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#525252'; ctx.font = '9px monospace';
+    ctx.fillText('S→M 48 m (140 ms)', px(74), py(-25));
+
+    if (s03WaveMs >= 0) {
+      const rM = 343.8 * (s03WaveMs / 1000);
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(px(0), py(18.75)); ctx.lineTo(px(56), py(18.75)); ctx.lineTo(px(56), py(30));
+      ctx.lineTo(px(72), py(30)); ctx.lineTo(px(72), py(18.75)); ctx.lineTo(px(124), py(18.75));
+      ctx.lineTo(px(124), py(-18.75)); ctx.lineTo(px(72), py(-18.75)); ctx.lineTo(px(72), py(-30));
+      ctx.lineTo(px(56), py(-30)); ctx.lineTo(px(56), py(-18.75)); ctx.lineTo(px(0), py(-18.75));
+      ctx.closePath(); ctx.clip();
+      ctx.strokeStyle = '#b51d14'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(px(92), py(0), rM * S, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+
+    // 2. Cross Section 1:1 (middle: x in [405..640], same S=2.90 px/m, Z0=198)
+    const CX0 = 505, Z0 = 198;
+    const cx = y => CX0 + y * S, pz = z => Z0 - z * S;
+    ctx.strokeStyle = '#cccccc'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(395, 8); ctx.lineTo(395, H - 8); ctx.moveTo(640, 8); ctx.lineTo(640, H - 8); ctx.stroke();
+
+    ctx.fillStyle = '#181818'; ctx.font = 'bold 10.5px monospace';
+    ctx.fillText('PŘÍČNÝ ŘEZ 1:1 (33 m vs. 3 m)', 406, 14);
+    ctx.strokeStyle = '#aaaaaa'; ctx.setLineDash([3, 3]);
+    ctx.strokeRect(cx(-30), pz(33), 60 * S, 33 * S);
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#e7e7e7';
+    ctx.beginPath();
+    ctx.moveTo(cx(-18.75), pz(0)); ctx.lineTo(cx(-18.75), pz(16)); ctx.lineTo(cx(-6.75), pz(16));
+    ctx.lineTo(cx(-6.75), pz(23.5)); ctx.lineTo(cx(-3.51), pz(29.96)); ctx.lineTo(cx(0), pz(33));
+    ctx.lineTo(cx(3.51), pz(29.96)); ctx.lineTo(cx(6.75), pz(23.5)); ctx.lineTo(cx(6.75), pz(16));
+    ctx.lineTo(cx(18.75), pz(16)); ctx.lineTo(cx(18.75), pz(0)); ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#181818'; ctx.lineWidth = 1.4; ctx.stroke();
+    // Observatory 3.35 x 3.00 m centered on floor!
+    ctx.fillStyle = 'rgba(181,29,20,0.45)';
+    ctx.fillRect(cx(-1.675), pz(3.0), 3.35 * S, 3.0 * S);
+    ctx.strokeStyle = '#b51d14'; ctx.lineWidth = 1.4;
+    ctx.strokeRect(cx(-1.675), pz(3.0), 3.35 * S, 3.0 * S);
+    ctx.fillStyle = '#525252'; ctx.font = '9.5px monospace';
+    ctx.fillText('33 m klenba', cx(8), pz(30.5));
+    ctx.fillText('16 m loď', cx(19.5), pz(14));
+    ctx.fillStyle = '#b51d14'; ctx.font = 'bold 9.5px monospace';
+    ctx.fillText('byt 3,35×3 m (11× do klenby)', cx(-29), Z0 + 15);
+
+    // 3. 10x Inset of Observatory 6.35.25 + 6.32 (right: x in [665..945], OS = 29.0 px/m = 10x S!)
+    const OS = 29.0, OX0 = 700, OY0 = 198;
+    const opx = x => OX0 + x * OS, opy = y => OY0 - y * OS;
+    ctx.fillStyle = '#b51d14'; ctx.font = 'bold 10.5px monospace';
+    ctx.fillText('LUPA 10× — OBSERVATOŘ (29 px/m)', 656, 14);
+    ctx.fillStyle = '#ece9e2'; ctx.fillRect(opx(0), opy(3.35), 5.70 * OS, 3.35 * OS);
+    ctx.fillStyle = '#e0e0e0'; ctx.fillRect(opx(3.15), opy(4.95), 1.95 * OS, 1.60 * OS);
+    ctx.fillStyle = '#cccccc';
+    ctx.fillRect(opx(0.05), opy(2.75), 0.80 * OS, 2.40 * OS);
+    ctx.fillRect(opx(0.15), opy(3.33), 2.55 * OS, 0.38 * OS);
+    ctx.fillRect(opx(4.20), opy(2.45), 1.45 * OS, 2.00 * OS);
+    ctx.strokeStyle = '#b51d14'; ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(opx(0), opy(0)); ctx.lineTo(opx(5.70), opy(0)); ctx.lineTo(opx(5.70), opy(3.35));
+    ctx.lineTo(opx(3.95), opy(3.35)); ctx.moveTo(opx(3.15), opy(3.35));
+    ctx.lineTo(opx(0), opy(3.35)); ctx.lineTo(opx(0), opy(0));
+    ctx.moveTo(opx(3.15), opy(3.35)); ctx.lineTo(opx(3.15), opy(4.95));
+    ctx.lineTo(opx(5.10), opy(4.95)); ctx.lineTo(opx(5.10), opy(3.35));
+    ctx.stroke();
+    // S -> M in Observatory + r_c
+    ctx.strokeStyle = 'rgba(181,29,20,0.45)'; ctx.setLineDash([2, 2]); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(opx(1.40), opy(1.55), 0.72 * OS, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle = '#b51d14'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(opx(1.40), opy(1.55)); ctx.lineTo(opx(3.65), opy(1.85)); ctx.stroke();
+    ctx.fillStyle = '#b51d14'; ctx.beginPath(); ctx.arc(opx(1.40), opy(1.55), 3.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(opx(3.65), opy(1.85), 3.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#525252'; ctx.font = '9.5px monospace';
+    ctx.fillText('5,70 m × 3,35 m · h = 3,00 m', opx(0.1), OY0 + 15);
+    ctx.fillText('6.32', opx(3.55), opy(4.15));
+
+    if (s03WaveMs >= 0) {
+      const rM = 343.8 * (s03WaveMs / 1000);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(opx(0), opy(3.35), 5.70 * OS, 3.35 * OS);
+      ctx.rect(opx(3.15), opy(4.95), 1.95 * OS, 1.60 * OS);
+      ctx.clip();
+      const a = Math.max(0.08, 0.42 * Math.exp(-s03WaveMs / 140));
+      if (rM > 2.0) { ctx.fillStyle = `rgba(181,29,20,${(a * 0.4).toFixed(3)})`; ctx.fillRect(opx(0), opy(4.95), 5.70 * OS, 4.95 * OS); }
+      ctx.strokeStyle = '#b51d14'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(opx(1.40), opy(1.55), rM * OS, 0, Math.PI * 2); ctx.stroke();
+      if (rM > 1.2) {
+        ctx.strokeStyle = `rgba(181,29,20,${a.toFixed(3)})`; ctx.lineWidth = 1.1;
+        [[-1.4, 1.55], [10.0, 1.55], [1.4, -1.55], [1.4, 5.15]].forEach(([ix, iy]) => {
+          ctx.beginPath(); ctx.arc(opx(ix), opy(iy), rM * OS, 0, Math.PI * 2); ctx.stroke();
+        });
+      }
+      ctx.restore();
+    }
+  }
+  const s03Btn = document.getElementById('s03-wave');
+  if (s03Btn) {
+    s03Btn.onclick = () => {
+      const t0 = performance.now();
+      cancelAnimationFrame(s03Raf);
+      const step = now => {
+        const ms = (now - t0) * 0.05;
+        if (ms > 200) {
+          s03WaveMs = -1;
+          document.getElementById('s03-readout').textContent = 'Jednotné měřítko 1:1 (2,9 px/m) · vpravo lupa 10× Observatoře · 11 pater do klenby';
+          drawSlide03Scale();
+          return;
+        }
+        s03WaveMs = ms;
+        const d = 343.8 * ms / 1000;
+        document.getElementById('s03-readout').textContent =
+          `t = ${ms.toFixed(1)} ms · dráha ${d.toFixed(1)} m · odrazy: Observatoř ~${Math.floor(d/2.5)}× vs. Sv. Vít ~${Math.floor(d/17)}×`;
+        drawSlide03Scale();
+        s03Raf = requestAnimationFrame(step);
+      };
+      s03Raf = requestAnimationFrame(step);
+    };
+    drawSlide03Scale();
+  }
 
   const hNum = parseInt((location.hash || '').replace('#', ''), 10);
   showSlide(Number.isFinite(hNum) ? hNum - 1 : 0, false);
